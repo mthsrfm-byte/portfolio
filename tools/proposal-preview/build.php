@@ -40,6 +40,10 @@ require $theme . '/inc/proposals.php';
 
 $p        = require $theme . '/inc/proposals/' . $key . '.php';
 $p['key'] = $key;
+$pt       = isset( $p['lang'] ) && 'pt' === $p['lang'];
+if ( $pt ) {
+	$GLOBALS['sera_lang'] = 'pt'; // Mockups read sera_t(), as in sera_prop_render().
+}
 $asset    = function ( $rel ) { return 'ASSET:' . $rel; };
 $logo     = file_get_contents( $theme . '/assets/img/logo-serafim.svg' );
 $photo    = 'data:image/webp;base64,' . base64_encode( file_get_contents( $theme . '/assets/img/proposal-photo.webp' ) );
@@ -98,17 +102,17 @@ $page = $fix( $page );
 $icon = 'data:image/svg+xml;base64,' . base64_encode( file_get_contents( $theme . '/assets/img/favicon.svg' ) );
 
 $html = '<!doctype html>
-<html lang="en" class="no-js" data-preview>
+<html lang="' . ( $pt ? 'pt-BR' : 'en' ) . '" class="no-js" data-preview>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Private proposal · Matheus Serafim (preview)</title>
+<title>' . ( $pt ? 'Proposta privada' : 'Private proposal' ) . ' · Matheus Serafim (preview)</title>
 <link rel="icon" href="' . $icon . '" type="image/svg+xml">
 <style>' . $css . '</style>
 </head>
-<body class="prop">
-<p class="p-preview" role="note">Local preview. Any four digits open it (0000 shows the error); in the live page the code, records and emails are handled by the server.</p>
+<body class="prop' . ( $pt ? ' prop-' . preg_replace( '/[^a-z]/', '', $key ) : '' ) . '">
+<p class="p-preview" role="note">' . ( $pt ? 'Prévia local. Qualquer código de quatro dígitos abre (0000 mostra o erro); na página real, o código, os registros e os e-mails ficam no servidor.' : 'Local preview. Any four digits open it (0000 shows the error); in the live page the code, records and emails are handled by the server.' ) . '</p>
 
 <div class="prop-gate" data-preview-gate>' . $body( $gate ) . '</div>
 <div data-preview-page data-title="' . esc_attr( html_entity_decode( $t[1] ) ) . '" hidden>' . $body( $page ) . '</div>

@@ -78,7 +78,24 @@ viram (cópia + hash).
 
 Prévia estática (sem servidor): php tools/proposal-preview/build.php evanly
 
+/proposal/clinica-2027 (e /proposal/clinica2027): proposta em português para
+clínica médica ainda sem nome ("Projeto Clínica 2027"). Termos em
+inc/proposals/clinica2027.php, página em template-parts/proposals/clinica2027.php,
+3D em assets/js/proposal-clinic.js, estilo em assets/css/proposal-clinica.css.
+Três pacotes (Essencial, Presença, Completo) com 10% de indicação já aplicado e
+três parcelas (assinatura, 5º dia útil de janeiro e de fevereiro). Primeira
+versão até 10/1, entrega final até 31/1 (com conteúdo até 12/12). Plano de
+sustentação opcional; hospedagem e domínio pagos à parte pela clínica. O cliente
+escolhe o pacote ao aceitar; o servidor guarda os termos daquele pacote.
+"Tenho dúvidas" abre o WhatsApp do Matheus (sem formulário de perguntas).
+Código: Ferramentas › Propostas, ou define( 'SERA_PROPOSAL_PIN_CLINICA2027', '....' );
+Prévia: php tools/proposal-preview/build.php clinica2027
+
 == Changelog ==
+
+= 3.62.0 =
+* Nova proposta privada em português: /proposal/clinica-2027 (Projeto Clínica 2027), com três pacotes, parcelas, plano de sustentação opcional, custos de hospedagem e domínio explicados, botão de dúvidas para o WhatsApp, a home da Clínica Andrade & Sadalla recriada em HTML e um 3D de fachada de clínica que ganha marca e estrelas do Google.
+* Propostas: tela de código, mensagens e e-mails em português quando a proposta é pt-BR; valores em R$; aceite com escolha de pacote; validade no fuso de São Paulo. Evanly segue igual.
 
 = 3.61.1 =
 * About: foto da infância centralizada em todas as larguras; "previsível" sem sublinhado; tablet mantém o mosaico com a foto ao lado do texto; no celular a foto principal fica mais baixa e os pôsteres vão para o lado do texto.
