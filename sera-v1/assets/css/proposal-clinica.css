@@ -6,10 +6,10 @@
 @font-face{font-family:"Outfit";src:url("../fonts/outfit-variavel.woff2") format("woff2-variations");font-weight:100 900;font-display:swap}
 
 /* ---------- six-week ruler ---------- */
-.prop-clinica .p-ruler-weeks{--cols:6}
+.prop-clinica .p-ruler-weeks{--cols:4}
 .prop-clinica .p-ruler-weeks .p-ruler-assess{grid-column:1 / span 1}
-.prop-clinica .p-ruler-weeks .p-ruler-found{grid-column:2 / span 2}
-.prop-clinica .p-ruler-weeks .p-ruler-refine{grid-column:4 / span 3}
+.prop-clinica .p-ruler-weeks .p-ruler-found{grid-column:2 / span 1}
+.prop-clinica .p-ruler-weeks .p-ruler-refine{grid-column:3 / span 2}
 
 /* ---------- which package includes a deliverable ---------- */
 .p-tier{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;border:1px solid var(--line-2);font-style:normal;font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;vertical-align:1px}
@@ -128,3 +128,15 @@
 .p-pick-opt.is-flash{animation:p-flash 1.1s var(--ease)}
 @keyframes p-flash{0%{box-shadow:0 0 0 1px var(--ink) inset,0 0 0 0 rgba(11,95,99,.45)}100%{box-shadow:0 0 0 1px var(--ink) inset,0 0 0 14px rgba(11,95,99,0)}}
 @media (max-width:420px){.p-pick-opt{grid-template-columns:22px minmax(0,1fr)}.p-pick-price{grid-column:2;text-align:left}}
+
+/* ---------- costs outside the price ---------- */
+.p-costs{margin-top:16px;padding:clamp(20px,2.4vw,28px);border-radius:24px;border:1px dashed rgba(239,238,232,.28)}
+.p-costs-list{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
+.p-costs-list li{display:grid;gap:4px;font-size:15px;line-height:1.45;color:var(--on-night-2)}
+.p-costs-list strong{color:var(--on-night);font-weight:600}
+.p-costs-note{margin-top:14px;font-size:14px;color:var(--on-night-2)}
+@media (max-width:700px){.p-costs-list{grid-template-columns:1fr}}
+
+/* ---------- questions go to WhatsApp ---------- */
+.p-wa-ico{width:19px;height:19px;flex:none}
+.p-faq-head a,.p-valid a{color:inherit;text-underline-offset:3px}

@@ -533,7 +533,7 @@ function sera_prop_notify( $post_id ) {
 			. 'Proposta: ' . $p['id'] . ' · versão ' . get_post_meta( $post_id, 'version', true ) . "\n"
 			. ( empty( $t['package'] ) ? '' : 'Pacote: ' . $t['package']['name'] . "\n" )
 			. 'Valor: ' . sera_prop_money( $t['amountCents'], $cur ) . ' ' . $cur . ( empty( $t['installments'] ) ? ' (' . sera_prop_money( $t['depositCents'], $cur ) . ' na entrada, ' . sera_prop_money( $t['finalPaymentCents'], $cur ) . ' na entrega)' : ', ' . sera_prop_installments( $t ) ) . "\n"
-			. ( empty( $t['monthly'] ) ? '' : 'Plano mensal: sim, ' . sera_prop_money( $t['monthlyCents'], $cur ) . "/mês depois da entrega\n" )
+			. ( empty( $t['monthly'] ) ? '' : 'Plano de sustentação: sim, ' . sera_prop_money( $t['monthlyCents'], $cur ) . "/mês depois da entrega\n" )
 			. 'Hash dos termos: ' . get_post_meta( $post_id, 'termsHash', true ) . "\n"
 			. 'Registro: ' . get_post_meta( $post_id, 'id', true ) . "\n\n"
 			. ( sera_prop_is_pt( $p ) ? "Próximos passos: mandar o contrato para assinatura, depois as instruções da primeira parcela e marcar a conversa de início.\n" : "Próximos passos: confirmar o kickoff, mandar as instruções de pagamento e o checklist de acessos.\n" )

@@ -21,15 +21,21 @@ $sera_from = $sera_m( $sera_pkgs[0]['amountCents'] );
 $sera_until = $until ? sera_prop_date_pt( $until ) : '';
 $sera_done_pkg = $accepted ? sera_prop_package( $p, (string) get_post_meta( $accepted->ID, 'package', true ) ) : null;
 $sera_recommended = 'completo';
+// Questions go to WhatsApp (no form on this proposal).
+$sera_wa = 'https://wa.me/5511945688442?text=' . rawurlencode( 'Olá, Matheus! Vi a proposta do ' . $p['client'] . ' e tenho uma dúvida: ' );
+$sera_wa_ico = '<svg class="p-wa-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A8 8 0 1 1 8.4 18.5z"/><path d="M9.2 8.6c.2-.5.6-.5.9-.5h.4c.2 0 .4.1.5.4l.6 1.4c.1.2 0 .5-.1.6l-.5.6c.5 1 1.3 1.8 2.3 2.3l.6-.5c.2-.1.4-.2.6-.1l1.4.6c.3.1.4.3.4.5v.4c0 .3 0 .7-.5.9-.6.3-1.6.4-3-.3a8 8 0 0 1-3.3-3.3c-.7-1.4-.6-2.4-.3-3z" fill="currentColor" stroke="none"/></svg>';
 
 $sera_faq = array(
 	array( 'Por que fazer contrato?', 'Porque deixa tudo claro para os dois lados: o que entra, quanto custa, quando paga e o que acontece se algo mudar. Ninguém precisa lembrar de cabeça o que foi combinado.' ),
 	array( 'Como funciona o desconto de indicação?', 'Vocês chegaram por indicação, e boa parte dos meus projetos chega assim. Por isso os preços desta proposta já têm ' . (int) $sera_t['discountPercent'] . '% a menos. O valor cheio aparece riscado em cada pacote.' ),
 	array( 'Como funciona o pagamento?', 'Em três parcelas iguais, por Pix ou transferência: a primeira na assinatura do contrato, a segunda até o 5º dia útil de janeiro (8/1/2027) e a terceira até o 5º dia útil de fevereiro (5/2/2027). Nada é cobrado automaticamente.' ),
-	array( 'Ainda não temos nome. Tudo bem?', 'Tudo bem. Nos pacotes Presença e Completo, a etapa de identidade começa por aí: uma conversa e uma lista curta de opções para vocês decidirem. A pesquisa e o registro da marca no INPI ficam com vocês, se quiserem fazer.' ),
+	array( 'Quando fica pronto?', 'A primeira versão fica pronta até 10 de janeiro de 2027. Até 31 de janeiro fazemos os ajustes e fechamos a entrega. Essas datas valem se o contrato, a primeira parcela e o conteúdo (fotos, textos e, nos pacotes com marca, o nome da clínica) chegarem até 12 de dezembro. Se algo atrasar, as datas andam junto, e eu aviso antes.' ),
+	array( 'Precisamos já ter o nome da clínica?', 'Sim. A marca nasce do nome, então ele precisa estar decidido antes da etapa de identidade. Escolher o nome não faz parte desta proposta.' ),
 	array( 'Podemos começar menor e crescer depois?', 'Podem. Quem começa no Essencial ou no Presença e quiser subir de pacote paga só a diferença entre os dois.' ),
-	array( 'Quanto custa manter o site no ar?', 'O domínio .com.br custa cerca de R$ 40 por ano e fica no nome da clínica. Para hospedagem e cuidado depois da entrega, existe o plano mensal opcional de ' . esc_html( $sera_m( $sera_t['monthlyCents'] ) ) . ', sem fidelidade. Se preferirem, ajudo a contratar uma hospedagem direto.' ),
-	array( 'Quem cuida das avaliações no Google?', 'As avaliações vêm de pacientes reais. No Completo, eu configuro o perfil, coloco as estrelas no site e deixo pronto um jeito simples de pedir a avaliação depois da consulta. Responder fica com a clínica; no plano mensal, eu acompanho e aviso.' ),
+	array( 'Quanto custa manter o site no ar?', 'Todo site tem duas contas que não entram no preço do projeto e são pagas direto pela clínica: a hospedagem, que é o espaço onde o site fica guardado na internet (cerca de R$ 199 por ano no plano anual, ou de R$ 25 a R$ 50 por mês no plano mensal), e o domínio, que é o endereço do site, como suaclinica.com.br (cerca de R$ 50 por ano). As duas ficam no nome da clínica, então o site é de vocês.' ),
+	array( 'E o plano de sustentação, o que é?', 'É opcional e começa depois da entrega, por ' . esc_html( $sera_m( $sera_t['monthlyCents'] ) ) . ' por mês, sem fidelidade. Cuido das atualizações de segurança do site e da hospedagem e do backup, para evitar invasões e perda de dados e manter o site no ar 99% do tempo. Inclui até 1 hora por semana de pequenos ajustes de texto, combinados toda semana; horas não usadas não acumulam, e o que passar disso custa ' . esc_html( $sera_m( $sera_t['additionalHourlyRateCents'] ) ) . ' por hora. O plano não inclui o valor da hospedagem.' ),
+	array( 'Como funciona a parte do Google?', 'No Completo, eu ajudo a criar e configurar o perfil da clínica no Google Meu Negócio. Quem aprova o perfil é o Google, e isso costuma levar algumas semanas, sem que eu consiga acelerar. Também entrego um link e um QR code para pedir avaliação depois da consulta, e atualizo a nota do Google no site uma vez por mês, até o 5º dia útil de fevereiro de 2027. As avaliações vêm de pacientes reais: eu não compro nem escrevo avaliações.' ),
+	array( 'A revisão dos textos garante que está tudo certo com o conselho?', 'Não. Uso uma ferramenta que confere os textos com base nas regras de publicidade do conselho de Fonoaudiologia e aponta o que pode dar problema. É uma ajuda, não um parecer. A aprovação final é de vocês, e nada vai ao ar sem ela.' ),
 	array( 'Quantos ajustes estão incluídos?', 'Duas rodadas de ajustes em cada etapa, reunidas numa lista só. Uma rodada extra custa a partir de ' . esc_html( $sera_m( $sera_t['extraRoundFromCents'] ) ) . ', e eu confirmo o valor antes de começar.' ),
 	array( 'E se a gente desistir no meio?', 'Se o projeto for cancelado depois da primeira parcela, devolvo metade dela. As parcelas seguintes não são cobradas.' ),
 );
@@ -45,7 +51,7 @@ $sera_errors = array(
 	'e-version'   => 'Esta proposta mudou. Recarregue a página para ver a versão atual.',
 	'e-save'      => 'Sua escolha não foi salva. Tente de novo.',
 	'e-busy'      => 'Muitas tentativas seguidas. Espere um pouco e tente de novo.',
-	'e-expired'   => 'Esta proposta não está mais aberta. Me mande uma mensagem abaixo e eu preparo uma nova.',
+	'e-expired'   => 'Esta proposta não está mais aberta. Me chame no WhatsApp e eu preparo uma nova.',
 	'e-q-email'   => 'Digite um e-mail válido para eu responder.',
 	'e-q-message' => 'Escreva a mensagem antes de enviar.',
 	'e-q-long'    => 'A mensagem pode ter até 4.000 caracteres.',
@@ -92,43 +98,43 @@ $sera_stages = array(
 	array(
 		'n'     => '01',
 		'id'    => 'assess',
-		'days'  => 'Semana 1',
+		'days'  => 'Início de dezembro',
 		'title' => 'Escuta e diagnóstico',
 		'text'  => 'Entender a clínica antes de desenhar: quem atende, o que trata, como os pacientes chegam e o que procuram antes de marcar.',
-		'how'   => 'Começo com uma conversa com vocês. Depois olho o que já existe: a busca no Google, o perfil no Instagram, os materiais impressos e a forma como cada profissional se apresenta. Com isso monto o mapa do site, página por página, e a lista do que vou precisar de vocês: fotos, currículos, especialidades e convênios.',
-		'gets'  => array( array( 'chat', 'Conversa de início com a equipe', 'all' ), array( 'sitemap', 'Mapa do site e lista de conteúdo', 'all' ), array( 'insta', 'Auditoria do Instagram, com plano de ajustes', 'c' ), array( 'search', 'Raio-x da clínica na busca do Google', 'c' ) ),
+		'how'   => 'Começo com uma conversa com vocês. Depois olho o que já existe: o perfil no Instagram, os materiais impressos e a forma como cada profissional se apresenta. Com isso monto o mapa do site, página por página, e a lista do que vou precisar de vocês: fotos, currículos, especialidades e convênios.',
+		'gets'  => array( array( 'chat', 'Conversa de início com a equipe', 'all' ), array( 'sitemap', 'Mapa do site e lista de conteúdo', 'all' ), array( 'insta', 'Auditoria do Instagram, com recomendações por escrito', 'c' ) ),
 		'check' => 'Vocês aprovam o mapa do site.',
 	),
 	array(
 		'n'     => '02',
 		'id'    => 'found',
-		'days'  => 'Semanas 2 e 3',
+		'days'  => 'Dezembro',
 		'title' => 'Identidade visual',
-		'text'  => 'Dar um rosto à clínica: nome, logo, cores e letras que funcionam na fachada, no receituário e na tela do celular.',
-		'how'   => 'Se o nome ainda não existir, começamos por ele, com uma lista curta de opções. Depois apresento duas direções de marca e refinamos a escolhida. A identidade sai pronta para usar: versões do logo, paleta, tipografia e as peças do dia a dia da clínica.',
-		'gets'  => array( array( 'name', 'Apoio na escolha do nome', 'pc' ), array( 'swatch', 'Logo, paleta e tipografia', 'pc' ), array( 'cards', 'Placa, cartão, receituário e avatar', 'pc' ), array( 'book', 'Guia rápido de uso da marca', 'pc' ) ),
+		'text'  => 'Dar um rosto à clínica: logo, cores e letras que funcionam no site, nas redes sociais e no cartão de visita.',
+		'how'   => 'Vocês chegam com o nome decidido. Apresento duas direções de marca e refinamos a escolhida. A identidade sai pronta para usar, com um brand book: um guia com as regras principais e exemplos de aplicação, para que qualquer outro designer consiga usar a marca do jeito certo.',
+		'gets'  => array( array( 'swatch', 'Logo, paleta e tipografia', 'pc' ), array( 'name', 'Avatar para as redes sociais', 'pc' ), array( 'cards', 'Cartão de visita para até 5 pessoas', 'pc' ), array( 'book', 'Brand book: guia de uso da marca', 'pc' ), array( 'insta', '8 modelos de post no Canva com a nova marca', 'c' ) ),
 		'check' => 'Vocês escolhem a direção da marca.',
 	),
 	array(
 		'n'     => '03',
 		'id'    => 'refine',
-		'days'  => 'Semanas 4 a 6',
+		'days'  => '1ª versão até 10/jan · ajustes até 31/jan',
 		'title' => 'Site e Google',
 		'text'  => 'Colocar tudo no ar: o site no modelo da Sadalla, o perfil no Google e as estrelas aparecendo onde o paciente decide.',
-		'how'   => 'O site é feito em WordPress, rápido no celular e fácil de atualizar: início, quem somos, especialidades, equipe e contato com mapa e WhatsApp. Os textos seguem as regras de publicidade médica do CFM. No Completo, configuro o Google Meu Negócio, levo as avaliações para o site e deixo pronto o pedido de avaliação para depois da consulta.',
-		'gets'  => array( array( 'browser', 'Site completo e responsivo', 'all' ), array( 'pin', 'Contato com mapa, WhatsApp e horários', 'all' ), array( 'star', 'Perfil no Google e estrelas no site', 'c' ), array( 'handoff', 'Publicação e conversa de treinamento', 'all' ) ),
-		'check' => 'Site no ar, com uma conversa de entrega.',
+		'how'   => 'O site é feito em WordPress, rápido no celular e fácil de atualizar: início, quem somos, especialidades, equipe e contato com mapa e WhatsApp. Os textos passam por uma revisão feita por ferramenta, com base nas regras de publicidade do conselho de Fonoaudiologia; ela ajuda, mas não substitui a aprovação de vocês. No Completo, ajudo a configurar o Google Meu Negócio, mostro a nota do Google no site e entrego link e QR code para pedir avaliação.',
+		'gets'  => array( array( 'browser', 'Site completo e responsivo', 'all' ), array( 'pin', 'Contato com mapa, WhatsApp e horários', 'all' ), array( 'chat', 'Textos revisados por ferramenta, aprovados por vocês', 'all' ), array( 'search', 'Ajuda na configuração do Google Meu Negócio', 'c' ), array( 'star', 'Nota do Google no site, atualizada todo mês até fevereiro', 'c' ), array( 'sitemap', 'Link e QR code para pedir avaliação', 'c' ), array( 'handoff', 'Publicação e conversa de treinamento', 'all' ) ),
+		'check' => 'Primeira versão até 10 de janeiro. Entrega final até 31 de janeiro.',
 	),
 );
 $sera_pkg_items = array(
-	'essencial' => array( 'Site completo no modelo da Sadalla', 'Quem somos, especialidades, equipe e contato', 'Mapa, WhatsApp e horários', 'Publicação e treinamento' ),
-	'presenca'  => array( 'Tudo do Essencial', 'Apoio na escolha do nome', 'Logo, paleta e tipografia', 'Placa, cartão, receituário e avatar' ),
-	'completo'  => array( 'Tudo do Presença', 'Perfil no Google Meu Negócio', 'Estrelas do Google no site', 'Auditoria do Instagram' ),
+	'essencial' => array( 'Site completo no modelo da Sadalla', 'Quem somos, especialidades, equipe e contato', 'Mapa, WhatsApp e horários', 'Textos revisados por ferramenta, aprovados por vocês', 'Publicação e treinamento' ),
+	'presenca'  => array( 'Tudo do Essencial', 'Logo, paleta e tipografia', 'Avatar para as redes sociais', 'Cartão de visita para até 5 pessoas', 'Brand book: guia de uso da marca' ),
+	'completo'  => array( 'Tudo do Presença', 'Auditoria do Instagram', '8 modelos de post no Canva', 'Ajuda no Google Meu Negócio', 'Nota do Google no site, atualizada todo mês até fevereiro', 'Link e QR code para pedir avaliação' ),
 );
 $sera_pkg_for = array(
 	'essencial' => 'Para quem já tem nome e logo.',
-	'presenca'  => 'Para quem precisa de marca e site.',
-	'completo'  => 'Para ser encontrada e escolhida.',
+	'presenca'  => 'Para quem tem o nome, mas ainda não tem marca.',
+	'completo'  => 'Para ser encontrada no Google e no Instagram.',
 );
 $sera_styles = array( 'assets/css/mockups.css', 'assets/css/cases/ac.css', 'assets/css/proposal.css', 'assets/css/proposal-clinica.css' );
 ?><!doctype html>
@@ -178,7 +184,7 @@ $sera_styles = array( 'assets/css/mockups.css', 'assets/css/cases/ac.css', 'asse
 			</div>
 			<dl class="p-facts">
 				<div><dt>Formato</dt><dd>Três pacotes</dd></div>
-				<div><dt>Prazo</dt><dd>3 a 6 semanas</dd></div>
+				<div><dt>Primeira versão</dt><dd>Até 10 de janeiro</dd></div>
 				<div><dt>A partir de</dt><dd><?php echo esc_html( $sera_from ); ?></dd></div>
 			</dl>
 		</div>
@@ -204,15 +210,15 @@ $sera_styles = array( 'assets/css/mockups.css', 'assets/css/cases/ac.css', 'asse
 		<div class="p-wrap">
 			<header class="p-head">
 				<h2 class="p-h2" id="approach-title">Três etapas. Uma clínica pronta para ser encontrada.</h2>
-				<p class="p-head-text">Este é o caminho do pacote Completo, em seis semanas. O Presença pula o Google e o Instagram e fica em cinco. O Essencial pula a identidade e fica em três. Cada etapa termina com a aprovação de vocês.</p>
+				<p class="p-head-text">Este é o caminho do Completo. O Presença não tem a parte de Google e Instagram, e o Essencial não tem a identidade. As datas valem para os três pacotes, e cada etapa termina com a aprovação de vocês.</p>
 			</header>
 
 			<figure class="p-ruler p-ruler-weeks" aria-labelledby="ruler-cap">
-				<figcaption class="screen-reader-text" id="ruler-cap">Cronograma do pacote Completo em seis semanas: etapa 1 na semana 1, etapa 2 nas semanas 2 e 3, etapa 3 nas semanas 4 a 6, com uma atualização por semana.</figcaption>
+				<figcaption class="screen-reader-text" id="ruler-cap">Cronograma: etapa 1 no início de dezembro, etapa 2 em dezembro, primeira versão do site até 10 de janeiro e ajustes até 31 de janeiro.</figcaption>
 				<ol class="p-ruler-days" aria-hidden="true">
-					<?php for ( $sera_d = 1; $sera_d <= 6; $sera_d++ ) : ?>
-						<li><span class="p-day-word">Semana </span><?php echo (int) $sera_d; ?></li>
-					<?php endfor; ?>
+					<?php foreach ( array( 'Início dez', 'Dezembro', 'Até 10 jan', 'Até 31 jan' ) as $sera_d ) : ?>
+						<li><?php echo esc_html( $sera_d ); ?></li>
+					<?php endforeach; ?>
 				</ol>
 				<div class="p-ruler-track" aria-hidden="true">
 					<?php foreach ( $sera_stages as $sera_s ) : ?>
@@ -220,11 +226,11 @@ $sera_styles = array( 'assets/css/mockups.css', 'assets/css/cases/ac.css', 'asse
 					<?php endforeach; ?>
 				</div>
 				<div class="p-ruler-ticks" aria-hidden="true">
-					<?php for ( $sera_d = 1; $sera_d <= 6; $sera_d++ ) : ?>
-						<i<?php echo in_array( $sera_d, array( 1, 3, 6 ), true ) ? ' class="is-gate"' : ''; ?>></i>
+					<?php for ( $sera_d = 1; $sera_d <= 4; $sera_d++ ) : ?>
+						<i class="is-gate"></i>
 					<?php endfor; ?>
 				</div>
-				<p class="p-ruler-key" aria-hidden="true"><span class="p-key-dot"></span>Atualização da semana <span class="p-key-dot is-gate"></span>Aprovação de etapa</p>
+				<p class="p-ruler-key" aria-hidden="true"><span class="p-key-dot is-gate"></span>Aprovação de vocês: mapa do site, marca, primeira versão e entrega final</p>
 			</figure>
 
 			<div class="p-build" data-build-scroll>
@@ -313,7 +319,7 @@ $sera_styles = array( 'assets/css/mockups.css', 'assets/css/cases/ac.css', 'asse
 	<section class="p-sec p-collab" id="rotina" aria-labelledby="collab-title">
 		<div class="p-wrap p-collab-grid">
 			<div>
-				<h2 class="p-h2" id="collab-title">Seis semanas, tudo combinado por escrito.</h2>
+				<h2 class="p-h2" id="collab-title">Até o fim de janeiro, tudo combinado por escrito.</h2>
 				<p>Uma mensagem por semana, no WhatsApp ou por e-mail, com o que avançou e o que preciso de vocês. Conversas por vídeo quando ajudam a decidir. O contrato diz o que entra, quanto custa e quando paga, e a gente segue o que está nele.</p>
 			</div>
 			<div class="p-daily">
@@ -350,7 +356,7 @@ $sera_styles = array( 'assets/css/mockups.css', 'assets/css/cases/ac.css', 'asse
 							<h3 class="p-pkg-name"><?php echo esc_html( $sera_k['name'] ); ?></h3>
 							<?php if ( $sera_rec ) : ?><span class="p-pkg-badge">O que eu recomendo</span><?php endif; ?>
 						</div>
-						<p class="p-pkg-for"><span class="p-pkg-weeks"><?php echo (int) $sera_k['weeks']; ?> semanas</span><?php echo esc_html( $sera_pkg_for[ $sera_k['id'] ] ); ?></p>
+						<p class="p-pkg-for"><?php echo esc_html( $sera_pkg_for[ $sera_k['id'] ] ); ?></p>
 						<p class="p-pkg-list-price"><span class="screen-reader-text">Valor cheio: </span><s><?php echo esc_html( $sera_m( $sera_k['listCents'] ) ); ?></s></p>
 						<p class="p-price p-pkg-price" data-price><span class="p-price-num" role="img" aria-label="<?php echo esc_attr( $sera_m( $sera_k['amountCents'] ) ); ?> com desconto de indicação"><?php
 						foreach ( preg_split( '//u', $sera_m( $sera_k['amountCents'] ), -1, PREG_SPLIT_NO_EMPTY ) as $sera_ci => $sera_ch ) {
@@ -377,10 +383,18 @@ $sera_styles = array( 'assets/css/mockups.css', 'assets/css/cases/ac.css', 'asse
 					</ol>
 				</div>
 				<div class="p-monthly">
-					<h3 class="p-label p-label-lt">Opcional, depois da entrega</h3>
-					<p class="p-monthly-price"><?php echo esc_html( $sera_m( $sera_t['monthlyCents'] ) ); ?><span>/mês</span></p>
-					<p class="p-monthly-text">Hospedagem, atualizações e backup, pequenos ajustes de texto e foto e acompanhamento das avaliações do Google. Sem fidelidade.</p>
+					<h3 class="p-label p-label-lt">Plano de sustentação, opcional</h3>
+					<p class="p-monthly-price"><?php echo esc_html( $sera_m( $sera_t['monthlyCents'] ) ); ?><span>/mês, depois da entrega</span></p>
+					<p class="p-monthly-text">Atualizações de segurança do site e da hospedagem, e backup, para evitar riscos e manter o site no ar 99% do tempo. Inclui até 1 hora por semana de pequenos ajustes de texto, combinados toda semana. O que passar disso custa <?php echo esc_html( $sera_m( $sera_t['additionalHourlyRateCents'] ) ); ?>/hora. Sem fidelidade. Não inclui o valor da hospedagem.</p>
 				</div>
+			</div>
+			<div class="p-costs">
+				<h3 class="p-label p-label-lt">Custos que não estão no preço, pagos direto pela clínica</h3>
+				<ul class="p-costs-list">
+					<li><strong>Hospedagem</strong><span>O espaço onde o site fica guardado na internet. Cerca de R$ 199 por ano no plano anual, ou de R$ 25 a R$ 50 por mês no plano mensal.</span></li>
+					<li><strong>Domínio</strong><span>O endereço do site, como suaclinica.com.br. Cerca de R$ 50 por ano.</span></li>
+				</ul>
+				<p class="p-costs-note">Os dois ficam no nome da clínica: o site é de vocês, com ou sem plano de sustentação. Valores de mercado hoje, que podem mudar.</p>
 			</div>
 			<?php if ( $sera_until ) : ?>
 				<p class="p-invest-valid">Válida por <?php echo (int) $p['validDays']; ?> dias, até <?php echo esc_html( $sera_until ); ?>.</p>
@@ -401,16 +415,18 @@ $sera_styles = array( 'assets/css/mockups.css', 'assets/css/cases/ac.css', 'asse
 					<ul class="p-list p-list-yes">
 						<li>Site responsivo em WordPress, no modelo da Sadalla: início, quem somos, especialidades, equipe e contato</li>
 						<li>Contato com mapa, WhatsApp, telefone e horários</li>
-						<li>Textos organizados com vocês, dentro das regras de publicidade médica do CFM</li>
+						<li>Textos revisados por ferramenta com base nas regras do conselho de Fonoaudiologia, com aprovação final de vocês</li>
 						<li>Publicação, domínio configurado e uma conversa de treinamento</li>
 					</ul>
 				</div>
 				<div class="p-scope-col">
 					<h3 class="p-h4">Fora deste projeto</h3>
 					<ul class="p-list p-list-no">
-						<li>Pesquisa e registro da marca no INPI</li>
+						<li>Escolha do nome e registro da marca no INPI</li>
+						<li>Placa de fachada, receituário e outros impressos além do cartão</li>
 						<li>Sessão de fotos da equipe e do espaço</li>
-						<li>Anúncios pagos e gestão diária do Instagram</li>
+						<li>Anúncios pagos e postagens do dia a dia no Instagram</li>
+						<li>Hospedagem e domínio, pagos direto pela clínica</li>
 						<li>Sistema próprio de agendamento (o site leva ao WhatsApp ou à agenda que vocês já usam)</li>
 					</ul>
 				</div>
@@ -418,8 +434,8 @@ $sera_styles = array( 'assets/css/mockups.css', 'assets/css/cases/ac.css', 'asse
 					<h3 class="p-h4">Bom saber</h3>
 					<ul class="p-list">
 						<li>Avaliações no Google vêm de pacientes reais. Eu não compro nem escrevo avaliações.</li>
-						<li>O prazo começa com o contrato assinado, a primeira parcela paga e o conteúdo em mãos.</li>
-						<li>Domínio e hospedagem ficam no nome da clínica.</li>
+						<li>As datas valem com contrato, primeira parcela e conteúdo em mãos até 12 de dezembro. Se algo atrasar, as datas andam junto.</li>
+						<li>A aprovação do perfil no Google é feita pelo Google e costuma levar algumas semanas.</li>
 					</ul>
 				</div>
 			</div>
@@ -483,7 +499,7 @@ $sera_styles = array( 'assets/css/mockups.css', 'assets/css/cases/ac.css', 'asse
 					<li>Marcamos a conversa de início e começamos.</li>
 				</ol>
 				<?php if ( $sera_until ) : ?>
-					<p class="p-valid<?php echo $expired ? ' is-over' : ''; ?>"><?php echo $expired ? 'Esta proposta valia até ' . esc_html( $sera_until ) . '. Me mande uma mensagem e eu preparo uma nova.' : 'Esta proposta vale por ' . (int) $p['validDays'] . ' dias, até ' . esc_html( $sera_until ) . '. Depois disso, preço e agenda podem mudar.'; ?></p>
+					<p class="p-valid<?php echo $expired ? ' is-over' : ''; ?>"><?php echo $expired ? 'Esta proposta valia até ' . esc_html( $sera_until ) . '. Me chame no WhatsApp e eu preparo uma nova.' : 'Esta proposta vale por ' . (int) $p['validDays'] . ' dias, até ' . esc_html( $sera_until ) . '. Depois disso, preço e agenda podem mudar.'; ?></p>
 				<?php endif; ?>
 				<p class="p-fine">Escolher aqui não cobra nada e não substitui o contrato. Só registra o pacote que vocês querem (versão <?php echo esc_html( $p['version'] ); ?> desta proposta).</p>
 			</div>
@@ -510,7 +526,7 @@ $sera_styles = array( 'assets/css/mockups.css', 'assets/css/cases/ac.css', 'asse
 							</fieldset>
 							<label class="p-check p-check-soft">
 								<input name="monthly" type="checkbox" value="1">
-								<span>Quero também o plano mensal (<?php echo esc_html( $sera_m( $sera_t['monthlyCents'] ) ); ?>/mês, começa depois da entrega)</span>
+								<span>Quero também o plano de sustentação (<?php echo esc_html( $sera_m( $sera_t['monthlyCents'] ) ); ?>/mês, começa depois da entrega)</span>
 							</label>
 							<div class="p-field">
 								<label for="acc-name">Nome completo de quem assina</label>
@@ -526,12 +542,12 @@ $sera_styles = array( 'assets/css/mockups.css', 'assets/css/cases/ac.css', 'asse
 							</div>
 							<div class="p-actions">
 								<button class="p-btn p-btn-ink p-btn-lg" type="submit"><span class="p-btn-label">Quero seguir com o contrato</span></button>
-								<a class="p-btn p-btn-line p-btn-lg" href="#questions" data-open-questions aria-controls="questions">Tenho dúvidas</a>
+								<a class="p-btn p-btn-line p-btn-lg p-btn-wa" href="<?php echo esc_url( $sera_wa ); ?>" target="_blank" rel="noopener noreferrer"><?php echo $sera_wa_ico; // phpcs:ignore WordPress.Security.EscapeOutput -- fixed SVG. ?>Tenho dúvidas<span class="screen-reader-text"> (abre o WhatsApp do Matheus)</span></a>
 							</div>
 						</form>
 						<?php endif; ?>
 <?php if ( $expired && ! $accepted ) : ?>
-						<p class="p-valid is-over">Esta proposta não está mais aberta. Me mande uma mensagem abaixo e eu preparo uma nova.</p>
+						<p class="p-valid is-over">Esta proposta não está mais aberta. <a href="<?php echo esc_url( $sera_wa ); ?>" target="_blank" rel="noopener noreferrer">Me chame no WhatsApp</a> e eu preparo uma nova.</p>
 <?php endif; ?>
 					</div>
 					<div class="p-flip-back" data-done tabindex="-1"<?php echo $accepted ? '' : ' aria-hidden="true"'; ?>>
@@ -557,28 +573,6 @@ $sera_styles = array( 'assets/css/mockups.css', 'assets/css/cases/ac.css', 'asse
 				</div>
 				</div>
 
-				<?php if ( ! $accepted ) : ?>
-				<div class="p-questions" id="questions" data-questions tabindex="-1">
-					<h3 class="p-h4">O que vocês querem conversar?</h3>
-					<p class="p-q-ok<?php echo 'asked' === $flag ? ' is-on' : ''; ?>" role="status" data-q-ok><?php echo 'asked' === $flag ? 'Recebi sua mensagem. Respondo em breve.' : ''; ?></p>
-					<form class="p-form" method="post" action="<?php echo esc_url( $url ); ?>#questions" data-prop-form="question" novalidate>
-						<input type="hidden" name="sera_action" value="question">
-						<input type="hidden" name="token" value="<?php echo esc_attr( $csrf ); ?>">
-						<p class="p-form-err" role="alert" data-err><?php echo esc_html( $sera_err_q ); ?></p>
-						<div class="p-field">
-							<label for="q-email">Seu e-mail</label>
-							<input id="q-email" name="email" type="email" autocomplete="email" maxlength="190" required value="<?php echo esc_attr( $p['contact']['email'] ); ?>"<?php echo 'e-q-email' === $flag ? ' aria-invalid="true"' : ''; ?>>
-						</div>
-						<div class="p-field">
-							<label for="q-msg">Sua mensagem</label>
-							<textarea id="q-msg" name="message" rows="5" maxlength="4000" required<?php echo in_array( $flag, array( 'e-q-message', 'e-q-long' ), true ) ? ' aria-invalid="true"' : ''; ?>></textarea>
-						</div>
-						<div class="p-actions">
-							<button class="p-btn p-btn-ink" type="submit"><span class="p-btn-label">Enviar mensagem</span></button>
-						</div>
-					</form>
-				</div>
-				<?php endif; ?>
 			</div>
 		</div>
 	</section>
@@ -587,7 +581,7 @@ $sera_styles = array( 'assets/css/mockups.css', 'assets/css/cases/ac.css', 'asse
 		<div class="p-wrap p-faq-grid">
 			<header class="p-faq-head">
 				<h2 class="p-h2" id="faq-title">Dúvidas, respondidas.</h2>
-				<p>Os detalhes práticos, num lugar só.<?php echo $accepted ? ' Qualquer outra coisa, é só responder meu e-mail.' : ' Qualquer outra coisa, mande pelo formulário acima.'; ?></p>
+				<p>Os detalhes práticos, num lugar só. Qualquer outra coisa, <a href="<?php echo esc_url( $sera_wa ); ?>" target="_blank" rel="noopener noreferrer">me chame no WhatsApp</a>.</p>
 			</header>
 			<div class="p-faq-list">
 				<?php foreach ( $sera_faq as $sera_i => $sera_q ) : ?>
