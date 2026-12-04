@@ -12,6 +12,8 @@
     history.replaceState(null, '', window.location.pathname + window.location.hash);
   }
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PT = /^pt/i.test(root.getAttribute('lang') || '');
+  var LOCALE = PT ? 'pt-BR' : 'en-GB';
 
   var MSG = {
     code: "That code doesn't match. Please try again.",
@@ -32,8 +34,41 @@
     'q-long': 'Keep the message under 4,000 characters.',
     'q-save': "Your message wasn't sent. Please try again.",
     network: "Couldn't reach the server. Check your connection and try again.",
-    unknown: 'Something went wrong. Please try again.'
+    unknown: 'Something went wrong. Please try again.',
+    package: 'Choose a package.',
+    digits: 'Enter all four digits.',
+    opening: 'Opening the proposal\u2026',
+    asked: 'Your message has been received. I\u2019ll get back to you shortly.',
+    accepted: 'Accepted'
   };
+  if (PT) {
+    MSG = {
+      code: 'Esse código não confere. Tente de novo.',
+      locked: 'Muitas tentativas. Tente de novo mais tarde.',
+      unavailable: 'Esta proposta não está disponível agora.',
+      session: 'Sua sessão terminou. Recarregue a página e digite o código de novo.',
+      token: 'Sua sessão terminou. Recarregue a página e digite o código de novo.',
+      origin: 'Este pedido foi bloqueado. Recarregue a página e tente de novo.',
+      email: 'Digite um e-mail válido, como nome@clinica.com.br.',
+      name: 'Digite o nome completo de quem vai assinar.',
+      confirm: 'Marque a confirmação para seguir.',
+      version: 'Esta proposta mudou. Recarregue a página para ver a versão atual.',
+      save: 'Sua escolha não foi salva. Tente de novo.',
+      busy: 'Muitas tentativas seguidas. Espere um pouco e tente de novo.',
+      expired: 'Esta proposta não está mais aberta. Me mande uma mensagem abaixo e eu preparo uma nova.',
+      'q-email': 'Digite um e-mail válido para eu responder.',
+      'q-message': 'Escreva a mensagem antes de enviar.',
+      'q-long': 'A mensagem pode ter até 4.000 caracteres.',
+      'q-save': 'Sua mensagem não foi enviada. Tente de novo.',
+      network: 'Não consegui falar com o servidor. Confira a conexão e tente de novo.',
+      unknown: 'Algo deu errado. Tente de novo.',
+      package: 'Escolha um dos três pacotes.',
+      digits: 'Digite os quatro dígitos.',
+      opening: 'Abrindo a proposta\u2026',
+      asked: 'Recebi sua mensagem. Respondo em breve.',
+      accepted: 'Escolha registrada'
+    };
+  }
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   function $(sel, ctx) { return (ctx || document).querySelector(sel); }
@@ -91,13 +126,13 @@
       e.preventDefault();
       var btn = $('button[type="submit"]', gate);
       if (!/^\d{4}$/.test(code.value)) {
-        fail('Enter all four digits.');
+        fail(MSG.digits);
         return;
       }
       busy(btn, true);
       send(gate).then(function (res) {
         if (res.ok) {
-          msg.textContent = 'Opening the proposal…';
+          msg.textContent = MSG.opening;
           if (PREVIEW) { previewOpen(); busy(btn, false); return; }
           // a URL with a fresh query string is never served from a page cache
           window.location.replace(window.location.pathname + '?open=' + Date.now());
@@ -246,9 +281,8 @@
       fio.observe(el);
     });
 
-    // The price comes into focus digit by digit, once, when most of it is on screen.
-    var price = $('[data-price]');
-    if (price) {
+    // Each price comes into focus digit by digit, once, when most of it is on screen.
+    $$('[data-price]').forEach(function (price) {
       var box = price.closest('.p-invest-price');
       var showPrice = function () { price.classList.add('is-in'); if (box) { box.classList.add('is-in'); } };
       if (reduce || !('IntersectionObserver' in window)) {
@@ -259,7 +293,19 @@
         }, { threshold: 0.6 });
         pio.observe(price);
       }
-    }
+    });
+
+    // "Choose this package" buttons pick it in the form below (the link still scrolls without JS).
+    $$('[data-pick]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        var r = $('[data-prop-form="accept"] input[name="package"][value="' + a.getAttribute('data-pick') + '"]');
+        if (!r) { return; }
+        r.checked = true;
+        r.dispatchEvent(new Event('change', { bubbles: true }));
+        var opt = r.closest('.p-pick-opt');
+        if (opt && !reduce) { opt.classList.remove('is-flash'); void opt.offsetWidth; opt.classList.add('is-flash'); }
+      });
+    });
 
     // Token demo.
     var demo = $('[data-prop-demo]');
@@ -308,12 +354,12 @@
     $$('[data-prop-form="accept"], [data-prop-form="question"]').forEach(wireForm);
   }
 
-  // First Monday at least two business days away (matches the server's estimate).
-  function kickoff() {
-    var d = new Date(), n = 2;
+  // First Monday at least N business days away (matches the server's estimate; N = 2 unless set).
+  function kickoff(days) {
+    var d = new Date(), n = days || 2;
     while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) { n--; } }
     while (d.getDay() !== 1) { d.setDate(d.getDate() + 1); }
-    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    return d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }).replace('.', '').replace(' de ', ' ');
   }
 
   // The pass catches the light under the pointer.
@@ -342,15 +388,21 @@
 
     $$('input, textarea', form).forEach(function (el) {
       el.addEventListener('input', function () { el.removeAttribute('aria-invalid'); });
-      el.addEventListener('change', function () { el.removeAttribute('aria-invalid'); });
+      el.addEventListener('change', function () {
+        el.removeAttribute('aria-invalid');
+        var fs = el.closest('fieldset');
+        if (fs) { fs.removeAttribute('aria-invalid'); }
+      });
     });
+    var pick = $('.p-pick', form);
+    function picked() { return $('input[name="package"]:checked', form); }
 
     function show(code, field) {
       err.textContent = MSG[code] || MSG.unknown;
       $$('[aria-invalid]', form).forEach(function (el) { el.removeAttribute('aria-invalid'); });
       if (field) {
         field.setAttribute('aria-invalid', 'true');
-        field.focus();
+        (field.tagName === 'FIELDSET' ? $('input', field) : field).focus();
       }
     }
 
@@ -362,6 +414,7 @@
       if (kind === 'accept') {
         var name = $('[name="name"]', form);
         var ok = $('[name="confirm"]', form);
+        if (pick && !picked()) { return show('package', pick); }
         if (!name.value.trim()) { return show('name', name); }
         if (!EMAIL.test(email.value.trim())) { return show('email', email); }
         if (!ok.checked) { return show('confirm', ok); }
@@ -377,7 +430,7 @@
         sending = false;
         busy(btn, false);
         if (!res.ok) {
-          var map = { email: email, 'q-email': email, name: $('[name="name"]', form), confirm: $('[name="confirm"]', form), 'q-message': $('[name="message"]', form), 'q-long': $('[name="message"]', form) };
+          var map = { email: email, 'q-email': email, name: $('[name="name"]', form), confirm: $('[name="confirm"]', form), 'q-message': $('[name="message"]', form), 'q-long': $('[name="message"]', form), package: pick };
           show(res.error, map[res.error] || null);
           return;
         }
@@ -388,20 +441,28 @@
           var nm = $('[data-vip-name]');
           if (nm && who) { nm.textContent = who; }
           var kick = $('[data-vip-kick]');
-          if (kick) { kick.textContent = kickoff(); }
-          var first = (who.split(/\s+/)[0]) || 'Alex';
+          if (kick) { kick.textContent = kickoff(parseInt(kick.getAttribute('data-kick-days'), 10) || 2); }
+          var first = (who.split(/\s+/)[0]) || (PT ? '' : 'Alex');
           var title = $('[data-done-title]');
-          if (title) { title.textContent = 'Thank you, ' + first + '. Your acceptance has been recorded.'; }
+          if (title) { title.textContent = PT ? 'Obrigado' + (first ? ', ' + first : '') + '. Sua escolha foi registrada.' : 'Thank you, ' + first + '. Your acceptance has been recorded.'; }
+          var chosen = picked();
+          if (chosen) {
+            $$('[data-vip-pkg], [data-done-pkg]').forEach(function (el) { el.textContent = chosen.getAttribute('data-name'); });
+            var amt = $('[data-done-amount]');
+            if (amt) { amt.textContent = chosen.getAttribute('data-amount'); }
+          }
           var when = $('[data-done-when]');
           if (when) {
             var now = new Date();
-            when.textContent = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) + ', ' +
-              now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
+            when.textContent = PT
+              ? now.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }).replace('.', '').replace(' de ', ' ')
+              : now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) + ', ' +
+                now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
           }
           if (front) { front.setAttribute('aria-hidden', 'true'); front.setAttribute('inert', ''); }
           if (back) { back.removeAttribute('aria-hidden'); }
           var cta = $('.p-bar-cta');
-          if (cta) { cta.textContent = 'Accepted'; }
+          if (cta) { cta.textContent = MSG.accepted; }
           var qs = $('[data-questions]');
           var settle = function () {
             if (!flip) { return; }
@@ -428,7 +489,7 @@
           }
         } else {
           var qOk = $('[data-q-ok]');
-          qOk.textContent = 'Your message has been received. I’ll get back to you shortly.';
+          qOk.textContent = MSG.asked;
           qOk.classList.add('is-on');
           $('[name="message"]', form).value = '';
           qOk.setAttribute('tabindex', '-1');

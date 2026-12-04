@@ -43,7 +43,7 @@ function sera_proposals() {
 	static $all = null;
 	if ( null === $all ) {
 		$all = array();
-		foreach ( array( 'evanly' ) as $key ) {
+		foreach ( array( 'evanly', 'clinica2027' ) as $key ) {
 			$file = get_template_directory() . '/inc/proposals/' . $key . '.php';
 			if ( file_exists( $file ) ) {
 				$data        = require $file;
@@ -424,7 +424,8 @@ function sera_prop_valid_until( $p ) {
 }
 
 /**
- * Has the commercial validity ended? (Open until the end of the last day, US Pacific time.)
+ * Has the commercial validity ended? (Open until the end of the last day, in the proposal's
+ * 'timezone'; US Pacific time when it has none.)
  *
  * @param array $p Proposal.
  */
@@ -433,18 +434,71 @@ function sera_prop_expired( $p ) {
 	if ( '' === $until ) {
 		return false;
 	}
-	$end = new DateTime( $until . ' 23:59:59', new DateTimeZone( 'America/Los_Angeles' ) );
+	$end = new DateTime( $until . ' 23:59:59', new DateTimeZone( empty( $p['timezone'] ) ? 'America/Los_Angeles' : $p['timezone'] ) );
 	return time() > $end->getTimestamp();
 }
 
 /**
- * Money: 129900 → "$1,299.00".
+ * Money: 129900 → "$1,299" (USD) or 288000 → "R$ 2.880" (BRL). Cents show only when there are any.
  *
- * @param int $cents Cents.
+ * @param int    $cents    Cents.
+ * @param string $currency 'USD' (default) or 'BRL'.
  */
-function sera_prop_money( $cents ) {
+function sera_prop_money( $cents, $currency = 'USD' ) {
 	$cents = (int) $cents;
-	return '$' . number_format( $cents / 100, 0 === $cents % 100 ? 0 : 2 );
+	$dec   = 0 === $cents % 100 ? 0 : 2;
+	if ( 'BRL' === $currency ) {
+		return 'R$ ' . number_format( $cents / 100, $dec, ',', '.' );
+	}
+	return '$' . number_format( $cents / 100, $dec );
+}
+
+/**
+ * Payment plan in words: "3x de R$ 960 (na assinatura do contrato; até o 5º dia útil de janeiro…)".
+ *
+ * @param array $t Terms (with 'installments' and, optionally, 'installmentDue').
+ */
+function sera_prop_installments( $t ) {
+	$n   = count( $t['installments'] );
+	$due = isset( $t['installmentDue'] ) ? array_map( 'lcfirst', (array) $t['installmentDue'] ) : array();
+	return $n . 'x de ' . sera_prop_money( $t['installments'][0], $t['currency'] ) . ( $due ? ' (' . implode( '; ', $due ) . ')' : '' );
+}
+
+/**
+ * Is the proposal written in Portuguese?
+ *
+ * @param array $p Proposal.
+ */
+function sera_prop_is_pt( $p ) {
+	return isset( $p['lang'] ) && 'pt' === $p['lang'];
+}
+
+/**
+ * Date in Brazilian Portuguese: '2026-12-19' → "19 de dezembro de 2026" (or "19 dez" when short).
+ *
+ * @param string $ymd   Any date strtotime() reads.
+ * @param bool   $short Day and short month only.
+ */
+function sera_prop_date_pt( $ymd, $short = false ) {
+	$ts     = is_numeric( $ymd ) ? (int) $ymd : strtotime( (string) $ymd );
+	$months = array( 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro' );
+	$m      = $months[ (int) gmdate( 'n', $ts ) - 1 ];
+	return $short ? gmdate( 'j', $ts ) . ' ' . mb_substr( $m, 0, 3 ) : gmdate( 'j', $ts ) . ' de ' . $m . ' de ' . gmdate( 'Y', $ts );
+}
+
+/**
+ * A package of a proposal that offers several ('terms' › 'packages'), or null.
+ *
+ * @param array  $p  Proposal.
+ * @param string $id Package id.
+ */
+function sera_prop_package( $p, $id ) {
+	foreach ( isset( $p['terms']['packages'] ) ? (array) $p['terms']['packages'] : array() as $pkg ) {
+		if ( $pkg['id'] === $id ) {
+			return $pkg;
+		}
+	}
+	return null;
 }
 
 /**
@@ -469,17 +523,20 @@ function sera_prop_notify( $post_id ) {
 	$admin = admin_url( 'tools.php?page=sera-proposals' );
 	if ( 'acceptance' === $type ) {
 		$t       = json_decode( (string) get_post_meta( $post_id, 'termsSnapshot', true ), true );
-		$subject = sprintf( '[Proposta] %s aceitou: %s (v%s)', $p['client'], $p['terms']['offer'], get_post_meta( $post_id, 'version', true ) );
+		$cur     = $t['currency'];
+		$subject = sprintf( '[Proposta] %s aceitou: %s (v%s)', $p['client'], $p['terms']['offer'] . ( empty( $t['package'] ) ? '' : ' · ' . $t['package']['name'] ), get_post_meta( $post_id, 'version', true ) );
 		$body    = "Proposta aceita.\n\n"
 			. 'Cliente: ' . $p['client'] . "\n"
 			. 'Nome: ' . ( $name ? $name : '-' ) . "\n"
 			. 'E-mail: ' . $email . "\n"
 			. 'Quando (UTC): ' . $when . "\n"
 			. 'Proposta: ' . $p['id'] . ' · versão ' . get_post_meta( $post_id, 'version', true ) . "\n"
-			. 'Valor: ' . sera_prop_money( $t['amountCents'] ) . ' ' . $t['currency'] . ' (' . sera_prop_money( $t['depositCents'] ) . ' na entrada, ' . sera_prop_money( $t['finalPaymentCents'] ) . " na entrega)\n"
+			. ( empty( $t['package'] ) ? '' : 'Pacote: ' . $t['package']['name'] . "\n" )
+			. 'Valor: ' . sera_prop_money( $t['amountCents'], $cur ) . ' ' . $cur . ( empty( $t['installments'] ) ? ' (' . sera_prop_money( $t['depositCents'], $cur ) . ' na entrada, ' . sera_prop_money( $t['finalPaymentCents'], $cur ) . ' na entrega)' : ', ' . sera_prop_installments( $t ) ) . "\n"
+			. ( empty( $t['monthly'] ) ? '' : 'Plano mensal: sim, ' . sera_prop_money( $t['monthlyCents'], $cur ) . "/mês depois da entrega\n" )
 			. 'Hash dos termos: ' . get_post_meta( $post_id, 'termsHash', true ) . "\n"
 			. 'Registro: ' . get_post_meta( $post_id, 'id', true ) . "\n\n"
-			. "Próximos passos: confirmar o kickoff, mandar as instruções de pagamento e o checklist de acessos.\n"
+			. ( sera_prop_is_pt( $p ) ? "Próximos passos: mandar o contrato para assinatura, depois as instruções da primeira parcela e marcar a conversa de início.\n" : "Próximos passos: confirmar o kickoff, mandar as instruções de pagamento e o checklist de acessos.\n" )
 			. 'Registros: ' . $admin . "\n";
 	} else {
 		$subject = sprintf( '[Proposta] Pergunta de %s (%s)', $p['client'], $email );
@@ -499,6 +556,20 @@ function sera_prop_notify( $post_id ) {
 	// Optional confirmation to the client (off by default; never during tests).
 	if ( $sent && 'acceptance' === $type && get_option( 'sera_prop_confirm_client' ) && is_email( $email ) ) {
 		$first = $name ? strtok( $name, ' ' ) : $p['contact']['first'];
+		if ( sera_prop_is_pt( $p ) ) {
+			$t   = json_decode( (string) get_post_meta( $post_id, 'termsSnapshot', true ), true );
+			$cur = $t['currency'];
+			wp_mail(
+				$email,
+				'Recebi sua escolha: ' . $p['terms']['offer'] . ( empty( $t['package'] ) ? '' : ', pacote ' . $t['package']['name'] ),
+				'Olá' . ( $first ? ', ' . $first : '' ) . ",\n\nObrigado. Registrei sua escolha na proposta " . $p['terms']['offer'] . ' (versão ' . $p['version'] . ') em ' . $when . " (UTC).\n\n"
+				. ( empty( $t['package'] ) ? '' : 'Pacote: ' . $t['package']['name'] . "\n" )
+				. 'Valor: ' . sera_prop_money( $t['amountCents'], $cur ) . ( empty( $t['installments'] ) ? '' : ', ' . sera_prop_installments( $t ) ) . ".\n\n"
+				. "Agora eu preparo o contrato e mando para vocês assinarem. Nada foi cobrado.\n\nMatheus Serafim\n",
+				array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . sera_prop_notify_to() )
+			);
+			return $sent;
+		}
 		wp_mail(
 			$email,
 			'Your acceptance of the ' . $p['terms']['offer'] . ' proposal',
@@ -668,6 +739,9 @@ function sera_prop_serve( $p, $slug ) {
  * @param array  $vars Variables.
  */
 function sera_prop_render( $tpl, $vars ) {
+	if ( isset( $vars['p'] ) && sera_prop_is_pt( $vars['p'] ) ) {
+		$GLOBALS['sera_lang'] = 'pt'; // Shared parts (mockups) read sera_t().
+	}
 	$vars['asset'] = function ( $rel ) {
 		return get_template_directory_uri() . '/' . $rel . '?ver=' . rawurlencode( sera_asset_ver( $rel ) );
 	};
@@ -756,6 +830,13 @@ function sera_prop_post( $p, $action, $session, $in ) {
 		if ( '' === $name || mb_strlen( $name ) > 120 ) {
 			return $err( 422, 'name', 'accept' );
 		}
+		$pkg = null;
+		if ( ! empty( $p['terms']['packages'] ) ) {
+			$pkg = sera_prop_package( $p, isset( $in['package'] ) ? sanitize_key( wp_unslash( $in['package'] ) ) : '' );
+			if ( ! $pkg ) {
+				return $err( 422, 'package', 'accept' );
+			}
+		}
 		if ( empty( $in['confirm'] ) ) {
 			return $err( 422, 'confirm', 'accept' );
 		}
@@ -785,6 +866,14 @@ function sera_prop_post( $p, $action, $session, $in ) {
 			'version'    => $p['version'],
 			'validUntil' => sera_prop_valid_until( $p ),
 		);
+		if ( $pkg ) { // The chosen package sets the amount; terms come from the server, never the browser.
+			$terms['package']           = $pkg;
+			$terms['amountCents']       = (int) $pkg['amountCents'];
+			$terms['depositCents']      = (int) $pkg['depositCents'];
+			$terms['finalPaymentCents'] = (int) $pkg['finalPaymentCents'];
+			$terms['installments']      = isset( $pkg['installments'] ) ? array_map( 'intval', (array) $pkg['installments'] ) : array();
+			$terms['monthly']           = ! empty( $in['monthly'] ) && ! empty( $p['terms']['monthlyCents'] );
+		}
 		$snap  = wp_json_encode( $terms );
 		$id    = sera_prop_store(
 			sprintf( 'Aceite · %s · v%s · %s', $p['client'], $p['version'], $email ),
@@ -795,8 +884,9 @@ function sera_prop_post( $p, $action, $session, $in ) {
 				'termsVersion'        => $p['version'],
 				'termsSnapshot'       => wp_slash( $snap ),
 				'termsHash'           => hash( 'sha256', $snap ),
-				'amountCents'         => (int) $p['terms']['amountCents'],
+				'amountCents'         => (int) $terms['amountCents'],
 				'currency'            => $p['terms']['currency'],
+				'package'             => $pkg ? $pkg['id'] : '',
 				'email'               => $email,
 				'name'                => $name,
 				'acceptanceConfirmed' => 1,
@@ -967,7 +1057,7 @@ function sera_prop_admin_page() {
 			echo '<td>' . esc_html( (string) get_post_meta( $r->ID, 'createdAtUtc', true ) ) . '</td>';
 			echo '<td>' . esc_html( trim( get_post_meta( $r->ID, 'name', true ) . ' ' ) ) . '<br>' . esc_html( (string) get_post_meta( $r->ID, 'email', true ) ) . '</td><td>';
 			if ( 'acceptance' === $type ) {
-				echo 'v' . esc_html( (string) get_post_meta( $r->ID, 'version', true ) ) . ' · ' . esc_html( sera_prop_money( (int) get_post_meta( $r->ID, 'amountCents', true ) ) . ' ' . get_post_meta( $r->ID, 'currency', true ) ) . '<br><code style="font-size:11px">' . esc_html( substr( (string) get_post_meta( $r->ID, 'termsHash', true ), 0, 16 ) ) . '…</code> · ' . esc_html( (string) get_post_meta( $r->ID, 'id', true ) );
+				echo 'v' . esc_html( (string) get_post_meta( $r->ID, 'version', true ) ) . ' · ' . esc_html( ( get_post_meta( $r->ID, 'package', true ) ? get_post_meta( $r->ID, 'package', true ) . ' · ' : '' ) . sera_prop_money( (int) get_post_meta( $r->ID, 'amountCents', true ), (string) get_post_meta( $r->ID, 'currency', true ) ) . ' ' . get_post_meta( $r->ID, 'currency', true ) ) . '<br><code style="font-size:11px">' . esc_html( substr( (string) get_post_meta( $r->ID, 'termsHash', true ), 0, 16 ) ) . '…</code> · ' . esc_html( (string) get_post_meta( $r->ID, 'id', true ) );
 			} else {
 				echo nl2br( esc_html( (string) get_post_meta( $r->ID, 'message', true ) ) );
 			}
