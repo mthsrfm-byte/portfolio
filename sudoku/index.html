@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Sudoku</title>
+  <meta name="description" content="Sudoku sem anúncio, que funciona offline. Cinco níveis, notas, dicas que explicam o raciocínio e desafio do dia.">
+  <meta name="theme-color" content="#EEF1F8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0C1433" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sudoku">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=1.0.0">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+      <symbol id="i-erase" viewBox="0 0 24 24"><path d="M20 20H8.5L3.6 15.1a2 2 0 0 1 0-2.8L12.3 3.6a2 2 0 0 1 2.8 0l5.3 5.3a2 2 0 0 1 0 2.8L11 21"/><path d="m8 9 7 7"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M16.9 3.6a2.1 2.1 0 0 1 3 3L7.5 19 3 20.9 4.9 16.5Z"/><path d="m14.5 6 3.5 3.5"/></symbol>
+      <symbol id="i-notes" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="8" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="16" r="1.1" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3Z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app" id="app">
+    <header class="top">
+      <h1 class="brand">Sudoku</h1>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-new" aria-label="Novo jogo"><svg><use href="#i-plus"/></svg></button>
+        <button class="icon-btn" id="btn-stats" aria-label="Estatísticas"><svg><use href="#i-chart"/></svg></button>
+        <button class="icon-btn" id="btn-settings" aria-label="Ajustes"><svg><use href="#i-gear"/></svg></button>
+      </div>
+    </header>
+
+    <div class="status">
+      <button class="level-chip" id="level-chip" aria-label="Trocar nível">
+        <span class="pips" id="level-pips"></span>
+        <span id="level-name">Nível</span>
+      </button>
+      <span class="mistakes" id="mistakes" title="Erros"></span>
+      <div class="clock">
+        <span id="timer">00:00</span>
+        <button class="icon-btn small" id="btn-pause" aria-label="Pausar"><svg><use href="#i-pause"/></svg></button>
+      </div>
+    </div>
+
+    <main class="play">
+      <div class="board-wrap">
+        <div class="board" id="board" role="grid" aria-label="Tabuleiro"></div>
+        <div class="paused" id="paused" hidden>
+          <p>Pausado</p>
+          <button class="btn primary" id="btn-resume"><svg><use href="#i-play"/></svg>Continuar</button>
+        </div>
+        <div class="loading" id="loading" hidden>
+          <div class="loading-tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <p>Montando o tabuleiro</p>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="hint-card" id="hint-card" hidden role="status" aria-live="polite">
+          <div class="hint-body">
+            <p class="hint-path" id="hint-path"></p>
+            <p class="hint-text" id="hint-text"></p>
+          </div>
+          <button class="icon-btn small" id="hint-close" aria-label="Fechar dica"><svg><use href="#i-close"/></svg></button>
+        </div>
+
+        <div class="tools">
+          <button class="tool" id="t-undo"><svg><use href="#i-undo"/></svg><span>Desfazer</span></button>
+          <button class="tool" id="t-erase"><svg><use href="#i-erase"/></svg><span>Apagar</span></button>
+          <button class="tool" id="t-notes" aria-pressed="false"><svg><use href="#i-pencil"/></svg><span>Notas</span><b class="flag" id="notes-flag">off</b></button>
+          <button class="tool" id="t-auto"><svg><use href="#i-notes"/></svg><span>Auto-notas</span></button>
+          <button class="tool" id="t-hint"><svg><use href="#i-bulb"/></svg><span>Dica</span><b class="flag count" id="hint-count" hidden>0</b></button>
+        </div>
+
+        <div class="pad" id="pad"></div>
+        <p class="pad-tip" id="pad-tip">Segure um número para fixá-lo e preencher várias casas seguidas.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- novo jogo -->
+  <dialog class="sheet" id="dlg-new" aria-labelledby="new-title">
+    <div class="sheet-head">
+      <h2 id="new-title">Novo jogo</h2>
+      <button class="icon-btn" data-close aria-label="Fechar"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="levels" id="levels"></div>
+    <button class="daily" id="daily">
+      <svg class="daily-ico"><use href="#i-cal"/></svg>
+      <span class="daily-main">
+        <strong>Desafio do dia</strong>
+        <span id="daily-sub">O mesmo tabuleiro para todo mundo, um por dia.</span>
+      </span>
+      <span class="daily-week" id="daily-week"></span>
+    </button>
+  </dialog>
+
+  <!-- estatísticas -->
+  <dialog class="sheet" id="dlg-stats" aria-labelledby="stats-title">
+    <div class="sheet-head">
+      <h2 id="stats-title">Estatísticas</h2>
+      <button class="icon-btn" data-close aria-label="Fechar"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="stats-tabs" id="stats-tabs" role="tablist"></div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <p class="stats-streak" id="stats-streak"></p>
+    <button class="btn ghost danger" id="btn-reset-stats">Zerar estatísticas</button>
+  </dialog>
+
+  <!-- ajustes -->
+  <dialog class="sheet" id="dlg-settings" aria-labelledby="settings-title">
+    <div class="sheet-head">
+      <h2 id="settings-title">Ajustes</h2>
+      <button class="icon-btn" data-close aria-label="Fechar"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="seg" id="theme-seg" role="radiogroup" aria-label="Tema">
+      <button data-theme="auto" role="radio">Automático</button>
+      <button data-theme="light" role="radio">Claro</button>
+      <button data-theme="dark" role="radio">Escuro</button>
+    </div>
+    <div class="toggles" id="toggles"></div>
+    <p class="about">Feito com carinho, sem anúncio e sem coleta de dados. Tudo fica salvo só neste aparelho. Funciona offline depois da primeira visita.</p>
+  </dialog>
+
+  <!-- vitória / derrota -->
+  <dialog class="sheet end" id="dlg-end" aria-labelledby="end-title">
+    <div class="end-art" id="end-art"></div>
+    <h2 id="end-title">Resolvido</h2>
+    <p class="end-sub" id="end-sub"></p>
+    <div class="end-stats" id="end-stats"></div>
+    <div class="end-actions" id="end-actions"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="engine.js?v=1.0.0"></script>
+  <script src="app.js?v=1.0.0"></script>
+</body>
+</html>

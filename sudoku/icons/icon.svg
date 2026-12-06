@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#2346C7"/>
+  <g fill="#FBFCFF">
+    <rect x="86" y="86" width="104" height="104" rx="20"/><rect x="204" y="86" width="104" height="104" rx="20"/><rect x="322" y="86" width="104" height="104" rx="20"/>
+    <rect x="86" y="204" width="104" height="104" rx="20"/><rect x="204" y="204" width="104" height="104" rx="20"/><rect x="322" y="204" width="104" height="104" rx="20"/>
+    <rect x="86" y="322" width="104" height="104" rx="20"/><rect x="204" y="322" width="104" height="104" rx="20"/><rect x="322" y="322" width="104" height="104" rx="20"/>
+  </g>
+  <g transform="translate(204 204) scale(1.04)" fill="none" stroke="#2346C7" stroke-width="2.6">
+    <path d="M0 22A22 22 0 0 0 22 0M78 0A22 22 0 0 0 100 22M100 78A22 22 0 0 0 78 100M22 100A22 22 0 0 0 0 78"/>
+    <path fill="#2346C7" stroke="none" d="M50 16C59 29 59 40 50 50C41 40 41 29 50 16ZM84 50C71 59 60 59 50 50C60 41 71 41 84 50ZM50 84C41 71 41 60 50 50C59 60 59 71 50 84ZM16 50C29 41 40 41 50 50C40 59 29 59 16 50Z"/>
+    <circle cx="50" cy="50" r="26" stroke-width="1.6"/>
+    <circle cx="50" cy="50" r="5" fill="#2346C7" stroke="none"/>
+  </g>
+  <g fill="#2346C7" font-family="Georgia, serif" font-size="64" text-anchor="middle">
+    <text x="138" y="160">5</text><text x="374" y="396">9</text><text x="374" y="160">3</text><text x="138" y="396">7</text>
+  </g>
+</svg>

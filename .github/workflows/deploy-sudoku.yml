@@ -1,0 +1,37 @@
+# Publica o app de Sudoku (pasta sudoku/) em matheusserafim.com/sudoku a cada push na main que mude sudoku/.
+# Usa os mesmos secrets do deploy do tema: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD.
+name: Deploy sudoku para matheusserafim.com/sudoku
+
+on:
+  push:
+    branches: [main]
+    paths: ['sudoku/**', '.github/workflows/deploy-sudoku.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-sudoku
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checar JavaScript
+        run: for f in sudoku/*.js; do node --check "$f"; done
+
+      - name: Enviar app (só arquivos alterados)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./sudoku/
+          server-dir: matheusserafim.com/sudoku/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.DS_Store
