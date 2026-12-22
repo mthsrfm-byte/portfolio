@@ -93,6 +93,9 @@ Prévia: php tools/proposal-preview/build.php clinica2027
 
 == Changelog ==
 
+= 3.64.1 =
+* Capa: a cabeça do busto vira menos para os lados (cerca de 7° na foto e 12° no ASCII, antes 18°), e a foto só reaparece quando o giro termina.
+
 = 3.64.0 =
 * Capa nova: a manchete em letras pesadas com o busto 3D na frente, em preto e branco. As letras voam em volta da cabeça e viram o logo SERAFIM, depois voltam. Na rolagem, os grãos montam o logo do cabeçalho. Tem versão própria em português.
 * Capa: modelo 3D em um arquivo só (assets/models/busto.bin), bem mais leve. O retrato em ASCII continua como primeira imagem e como plano B sem WebGL.
