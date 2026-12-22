@@ -93,9 +93,9 @@ $now_logo = sera_mod( 'hero_now_logo' );
 </div>
 
 <?php
-// 3.55 · Approach "Piso vivo" at every width: the title in grains + a perspective floor of glyphs (assets/js/approach.js).
-// Texts come from the Customizer; the h2 stays real for screen readers, the canvases are decoration.
-$sera_ap       = array();
+// 3.63 · Approach "Quatro desenhos": each principle has its own drawing in square dots that moves
+// (assets/js/approach.js). Texts come from the Customizer; the canvases are decoration.
+$sera_ap = array();
 for ( $i = 1; $i <= 4; $i++ ) {
 	if ( sera_mod( "p{$i}_title" ) ) {
 		$sera_ap_proof = (string) sera_mod( "p{$i}_proof" );
@@ -106,7 +106,6 @@ for ( $i = 1; $i <= 4; $i++ ) {
 		}
 		$sera_ap[] = array(
 			'i'     => $i,
-			'n'     => sprintf( '%02d', $i ),
 			'title' => sera_mod( "p{$i}_title" ),
 			'text'  => sera_mod( "p{$i}_text" ),
 			'co'    => $sera_ap_co,
@@ -114,40 +113,27 @@ for ( $i = 1; $i <= 4; $i++ ) {
 		);
 	}
 }
-$sera_ap_proof_html = function ( $p ) {
-	if ( '' === $p['proof'] ) {
-		return '';
-	}
-	return '<p class="ap-proof">' . ( $p['co'] ? '<b>' . esc_html( $p['co'] ) . '</b>' : '' ) . esc_html( $p['proof'] ) . '</p>';
-};
 ?>
 <div class="ap-fade" data-header-ramp aria-hidden="true"></div>
-<section class="block" id="approach" data-ap-title="<?php echo esc_attr( sera_mod( 'approach_title' ) ); ?>">
-
-	<div class="ap-pin"><div class="ap-floor">
-		<div class="wrap">
-			<h2 class="ap-floor-h"><?php echo esc_html( sera_mod( 'approach_title' ) ); ?></h2>
-			<div class="ap-top">
-				<div class="ap-mast" aria-hidden="true"></div>
-				<p class="ap-intro"><?php echo esc_html( sera_mod( 'approach_intro' ) ); ?></p>
-			</div>
-		</div>
-		<div class="ap-stage" aria-hidden="true">
-			<canvas></canvas>
-			<div class="wrap"><div class="ap-now"><span class="ap-n"><?php echo esc_html( $sera_ap ? $sera_ap[0]['n'] : '' ); ?></span><span class="ap-cap"><?php echo esc_html( $sera_ap ? $sera_ap[0]['title'] : '' ); ?></span></div></div>
-		</div>
-		<div class="wrap">
-			<ol class="ap-list">
-				<?php foreach ( $sera_ap as $k => $p ) : ?>
-					<li class="ap-p<?php echo 0 === $k ? ' on' : ''; ?>">
-						<h3 class="ap-t"><button type="button" aria-pressed="<?php echo 0 === $k ? 'true' : 'false'; ?>"><span class="ap-n"><?php echo esc_html( $p['n'] ); ?></span><span class="ap-tt"><?php echo esc_html( $p['title'] ); ?></span></button></h3>
-						<p class="ap-tx"><?php echo esc_html( $p['text'] ); ?></p>
-						<?php echo $sera_ap_proof_html( $p ); // phpcs:ignore ?>
-					</li>
-				<?php endforeach; ?>
-			</ol>
-		</div>
-	</div></div>
+<section class="block" id="approach">
+	<div class="wrap ap-top">
+		<h2><?php echo esc_html( sera_mod( 'approach_title' ) ); ?></h2>
+		<p class="ap-intro"><?php echo esc_html( sera_mod( 'approach_intro' ) ); ?></p>
+	</div>
+	<div class="ap-rule">
+		<ol class="wrap ap-list">
+			<?php foreach ( $sera_ap as $p ) : ?>
+				<li class="ap-p">
+					<canvas data-ap="<?php echo (int) $p['i']; ?>" aria-hidden="true"></canvas>
+					<h3><?php echo esc_html( $p['title'] ); ?></h3>
+					<p class="ap-tx"><?php echo esc_html( $p['text'] ); ?></p>
+					<?php if ( '' !== $p['proof'] ) : ?>
+						<p class="ap-proof"><?php echo $p['co'] ? '<b>' . esc_html( $p['co'] ) . ':</b> ' : ''; // phpcs:ignore ?><?php echo esc_html( $p['proof'] ); ?></p>
+					<?php endif; ?>
+				</li>
+			<?php endforeach; ?>
+		</ol>
+	</div>
 </section>
 
 <section class="block" id="experience">

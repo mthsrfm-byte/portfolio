@@ -19,11 +19,6 @@ html.is-v2:has(.case-content .art--fm){--case-accent:#FF8A89;--case-on:#111110;-
 html.is-v2:has(.case-content .art--nb){--case-accent:#FF3B00;--case-on:#fff;--case-mark:#FF3B00;--case-text:#CF3303}
 html.is-v2:has(.case-content .art--wb){--case-accent:#F8D63E;--case-on:#111110;--case-mark:#9C872C;--case-text:#796A25}
 html.is-v2:has(.case-content .art--wu){--case-accent:#FFDD00;--case-on:#111110;--case-mark:#A08B06;--case-text:#7C6D09}
-html.is-v2 body:not(.is-pp) .next-case{--case-accent:var(--ca,var(--accent));--case-mark:var(--ca,var(--accent));--case-on:#fff}
-html.is-v2 body:not(.is-pp) .next-case:is(.is-wu,.is-wb,.is-fm){--case-on:#111110}
-html.is-v2 body:not(.is-pp) .next-case.is-wu{--case-mark:#A08B06}
-html.is-v2 body:not(.is-pp) .next-case.is-wb{--case-mark:#9C872C}
-html.is-v2 body:not(.is-pp) .next-case.is-fm{--case-mark:#CF7271}
 html.is-v2 body:not(.is-pp) ::selection{background:var(--case-accent);color:var(--case-on)}
 
 /* ---------- hero ---------- */
@@ -146,35 +141,6 @@ html.is-v2 body:not(.is-pp) .art-pg-signals .signals i{font-variant-numeric:tabu
 html.is-v2 body:not(.is-pp) .art-pg-signals .signals i::after{content:"";display:block;width:18px;height:1px;margin-top:12px;background:var(--case-mark)}
 @media (hover:hover){html.is-v2 body:not(.is-pp) .art-pg-signals .signals>div:hover{background:#FBFAF6}}
 
-/* ---------- next case: closing block ---------- */
-html.is-v2 body:not(.is-pp) .next-case.has-thumb{
-  --nt-w:420px;--nt-s:.55263;
-  grid-template-columns:minmax(0,1fr) var(--nt-w);gap:clamp(28px,5vw,72px);align-items:end;
-  margin-top:clamp(120px,14vw,200px);padding:clamp(28px,3vw,40px) 0 0;
-  border:0;border-top:1px solid var(--ink);border-radius:0;background:transparent;transform:none}
-html.is-v2 body:not(.is-pp) .next-case:hover{transform:none}
-html.is-v2 body:not(.is-pp) .next-case .eyebrow{display:flex;align-items:center;gap:10px;color:var(--ink);letter-spacing:.09em}
-html.is-v2 body:not(.is-pp) .next-case .eyebrow::before{content:"";width:6px;height:6px;border-radius:1.5px;background:var(--case-mark,var(--ca))}
-html.is-v2 body:not(.is-pp) .next-case .t{display:block;margin-top:clamp(28px,4vw,56px);font-size:clamp(40px,5.6vw,88px);line-height:.96;letter-spacing:-.04em;font-stretch:88%;text-wrap:balance}
-html.is-v2 body:not(.is-pp) .next-case .cv2-nt{background:linear-gradient(currentColor,currentColor) 0 98%/0 2px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .7s var(--cv2-out)}
-html.is-v2 body:not(.is-pp) .next-case:hover .cv2-nt{background-size:100% 2px}
-html.is-v2 body:not(.is-pp) .next-case .t .ico{display:block;box-sizing:content-box;width:28px;height:28px;margin-top:clamp(28px,3vw,40px);padding:22px;border-radius:50%;background:var(--case-accent,var(--ca));color:var(--case-on,#fff);transition:transform .5s var(--cv2-out)}
-html.is-v2 body:not(.is-pp) .next-case:hover .next-link .ico{translate:none;transform:translateX(10px)}
-/* thumbnail: a complete little composition (browser + whole phone) in a rounded frame; it rests a size
-   smaller and grows into place on hover. The theme's peek-crop positioning is replaced here. */
-html.is-v2 body:not(.is-pp) .next-thumb{height:calc(var(--nt-w) * .7276);border-radius:20px;background:#0E0A10;
-  transform:scale(.86);transform-origin:100% 100%;transition:transform .8s var(--cv2-out),box-shadow .8s var(--cv2-out)}
-html.is-v2 body:not(.is-pp) .next-case:hover .next-thumb{transform:none;box-shadow:0 40px 80px -40px rgba(14,10,16,.55)}
-html.is-v2 body:not(.is-pp) .next-thumb .nt-card{transform:scale(var(--nt-s))}
-html.is-v2 body:not(.is-pp) .next-thumb .ac-hero-stage{position:relative!important;display:block!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important}
-html.is-v2 body:not(.is-pp) .next-thumb .ac-hero-stage>.browser{position:absolute!important;left:7%!important;top:13%!important;right:auto!important;margin:0!important;transform:none!important;
-  transition:translate .8s var(--cv2-out)}
-html.is-v2 body:not(.is-pp) .next-thumb .ac-hero-stage>.device{position:absolute!important;left:auto!important;right:7%!important;top:9%!important;margin:0!important;
-  transform:scale(.56)!important;transform-origin:100% 0!important}
-html.is-v2 body:not(.is-pp) .next-case:hover .next-thumb .ac-hero-stage>.browser{translate:0 -10px}
-html.is-v2 body:not(.is-pp) .next-case:hover .next-thumb .ac-hero-stage>.device{translate:0 -18px;scale:1.04;rotate:-2deg}
-@media (max-width:1100px){html.is-v2 body:not(.is-pp) .next-case.has-thumb{--nt-w:320px;--nt-s:.42105}}
-
 /* ---------- current chapter (built by case.js) ----------
    wide: a quiet label in the header pill, left of the language switch, opening a dropdown;
    narrow: a pill at bottom-right (the left corner belongs to the version switch). */
@@ -251,36 +217,14 @@ html.is-v2 body:not(.is-pp) .case-content .cv2-anchor{scroll-margin-top:150px}
   html.is-v2 body:not(.is-pp) .case-content>p.cv2-pull{padding-left:20px;font-size:23px}
   html.is-v2 body:not(.is-pp) .cv2-bleed>.art-panel.art-dark,html.is-v2 body:not(.is-pp) .cv2-bleed>.impact{padding:56px 20px}
   html.is-v2 body:not(.is-pp) .cv2-bleed>.art-cap{margin-left:20px;margin-right:20px}
-  html.is-v2 body:not(.is-pp) .next-case .t{font-size:clamp(34px,10vw,44px)}
-  html.is-v2 body:not(.is-pp) .next-case .t .ico{width:22px;height:22px;padding:17px}
-  html.is-v2 body:not(.is-pp) .next-case.has-thumb{grid-template-columns:minmax(0,1fr);gap:32px}
-  html.is-v2 body:not(.is-pp) .next-case.has-thumb{--nt-w:calc(100vw - 32px);--nt-s:.47105}
-  html.is-v2 body:not(.is-pp) .next-thumb{order:1;width:100%;transform:none}
-  html.is-v2 body:not(.is-pp) .next-thumb .nt-card{width:760px;height:553px;transform:scale(var(--nt-s))}
-  html.is-v2 body:not(.is-pp) .next-thumb .nt-card .case-visual{transform:none;width:100%;height:100%;margin:0}
 }
-/* narrow phones: keep the next-case thumbnail scaled to (100vw - 32px) / 760px so it is not clipped */
-@media (max-width:389px){html.is-v2 body:not(.is-pp) .next-case.has-thumb{--nt-s:.4513}}
-@media (max-width:369px){html.is-v2 body:not(.is-pp) .next-case.has-thumb{--nt-s:.4316}}
-@media (max-width:349px){html.is-v2 body:not(.is-pp) .next-case.has-thumb{--nt-s:.379}}
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion:reduce){
   html.is-v2 body:not(.is-pp) .cv2-chap,html.is-v2 body:not(.is-pp) .cv2-chap-txt,html.is-v2 body:not(.is-pp) .cv2-toc,html.is-v2 body:not(.is-pp) .cv2-pill{transition:none!important}
   html.is-v2 body:not(.is-pp) .cv2-li,html.is-v2 body:not(.is-pp) .cv2-krule,html.is-v2 body:not(.is-pp) .cv2-kn,html.is-v2 body:not(.is-pp) .cv2-kl{transform:none!important;opacity:1!important;transition:none!important}
   html.is-v2 body:not(.is-pp) .cv2-fig{animation:none!important;opacity:1!important}
-  html.is-v2 body:not(.is-pp) .next-thumb,html.is-v2 body:not(.is-pp) .next-case:hover .next-thumb{transform:none;transition:none}
-  html.is-v2 body:not(.is-pp) .next-case:hover .next-thumb .ac-hero-stage>*{translate:none;scale:none;rotate:none}
-  html.is-v2 body:not(.is-pp) .next-case .t .ico,html.is-v2 body:not(.is-pp) .next-case .cv2-nt{transition:none}
   html.is-v2 body:not(.is-pp) .case-hero-visual.cv2-cover .mockup-stage{transform:none}
 }
-
-/* next-case thumbnails with a single phone: centre it in the frame (the theme's peek layout leaves it left) */
-html.is-v2 body:not(.is-pp) .next-thumb .mockup-stage:not(:has(.ac-hero-stage))>.device{left:50%!important;right:auto!important;transform:translateX(-50%)!important}
-/* the theme gives Lume's next-case block no brand class: give it Lume's pink */
-html.is-v2 body:not(.is-pp) .next-case:not([class*=" is-"]):has(.next-link[href*="/lume"]){--ca:#FF009B}
-/* touch screens never hover: show the thumbnail at full size instead of the resting .86 */
-@media (hover:none){html.is-v2 body:not(.is-pp) .next-thumb{transform:none}}
-/* the phone always sits in front of the browser in the thumbnail */
-html.is-v2 body:not(.is-pp) .next-thumb .ac-hero-stage>.browser{z-index:1!important}
-html.is-v2 body:not(.is-pp) .next-thumb .ac-hero-stage>.device{z-index:2!important}
+/* the cover grows a little past its frame while it settles: never past the page's sides */
+html.is-v2 body:not(.is-pp) .case-hero{overflow-x:clip}

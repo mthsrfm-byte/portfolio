@@ -93,6 +93,17 @@ Prévia: php tools/proposal-preview/build.php clinica2027
 
 == Changelog ==
 
+= 3.63.0 =
+* Home, cards dos cases: "Capa colorida". Cada card usa a cor da marca (sera_case_colors), com o nome do
+  case estourando de leve no topo e nas laterais, as telas encostadas no nome, a frase + "Ler case" à
+  esquerda e a primeira métrica à direita. O hover com os grãos continua, agora na cor do texto do card.
+* Fim de cada case: trilho "Mais cases" (template-parts/case-trail.php, trail.css, trail.js) no lugar do
+  "Próximo case". Começa pelo case seguinte e não mostra o atual.
+* Home, Approach: quatro desenhos em pontos, um por princípio, no lugar do piso com scroll preso. O último
+  monta o logo.
+* Cases: corrigida uma sobra lateral de poucos pixels na capa em telas largas.
+* Limpeza: saíram o piso dos cards, o piso do Approach e o bloco "Próximo case".
+
 = 3.62.0 =
 * Nova proposta privada em português: /proposal/clinica-2027 (Projeto Clínica 2027), com três pacotes, parcelas, plano de sustentação opcional, custos de hospedagem e domínio explicados, botão de dúvidas para o WhatsApp, a home da Clínica Andrade & Sadalla recriada em HTML e um 3D de fachada de clínica que ganha marca e estrelas do Google.
 * Propostas: tela de código, mensagens e e-mails em português quando a proposta é pt-BR; valores em R$; aceite com escolha de pacote; validade no fuso de São Paulo. Evanly segue igual.

@@ -309,14 +309,6 @@ button{font:inherit;color:inherit}
 .case-content .alignfull{width:100vw;margin-left:50%;transform:translateX(-50%)}
 .case-content .wp-block-columns{display:flex;gap:28px;flex-wrap:wrap}
 .case-content .wp-block-column{flex:1 1 0;min-width:220px}
-.next-case{position:relative;display:block;margin-top:clamp(80px,10vw,128px);padding:clamp(28px,4vw,48px);border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);transition:border-color .3s,transform .4s var(--ease)}
-.next-case:hover{border-color:#CFCDC4;transform:translateY(-3px)}
-.next-link{display:block;color:inherit}
-.next-link::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit}
-.next-link:focus-visible{outline:none}
-.next-case:has(.next-link:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
-.next-case .t{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:14px;font-family:var(--display);font-weight:500;font-stretch:90%;font-size:clamp(28px,3.4vw,48px);line-height:1.02;letter-spacing:-.035em}
-.next-case .t .ico{width:40px;height:40px;flex:none}
 .page-plain{padding-top:clamp(48px,7vw,96px)}
 .page-plain h1{font-family:var(--display);font-weight:500;font-stretch:88%;font-size:clamp(40px,5vw,72px);line-height:1;letter-spacing:-.04em}
 

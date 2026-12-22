@@ -1776,10 +1776,9 @@
 .shots-lm .shots-page picture,.shots-hero-page picture,.screen.shots-screen>picture{display:contents}
 .screen.shots-screen>picture>.shots-img--mob{position:absolute;top:54px;left:0;display:block;width:393px;height:798px;max-width:none;object-fit:cover;object-position:top center}
 
-/* v3.13 · Home cards: screens placed by script (main.js) inside the card, with even margins.
+/* v3.13 · Home cards: screens placed by script (capa.js) inside the card, with even margins.
    Everything below only applies once the script has measured the card (.cv-fit). */
 .case-card .case-visual.cv-fit .mockup-stage{display:block!important;padding:0!important;gap:0!important}
-.case-card .case-visual.cv-fit .mockup-stage>.brand-chip{left:0!important;right:0!important;top:24px!important;margin-inline:auto!important;width:max-content!important;max-width:calc(100% - 48px);transform:none!important;translate:none!important}
 .case-card .case-visual.cv-fit .ac-hero-stage{position:absolute!important;inset:0!important;display:block!important;margin:0!important;padding:0!important;width:auto!important;height:auto!important;transform:none!important}
 .case-card .case-visual.cv-fit .device,
 .case-card .case-visual.cv-fit .browser{position:absolute!important;display:block!important;margin:0!important;transform:none!important;transition:translate .6s cubic-bezier(.2,.7,.2,1)}
@@ -1973,13 +1972,10 @@
   .case-hero-visual .ac-hero-stage>.device{--s:.48;margin:56px 0 0}
 }
 
-/* 3.44 · "Capa" cards on phones: only the phone mockup. The browser and the before/after compare step
-   aside; a phone left alone is laid out by main.js to fill the stage (~1.6× the old size), and the stage
-   keeps little empty room above and below it. */
+/* 3.44 · "Capa" cards on phones: only the phone mockups. The browser and the before/after compare step
+   aside, and capa.js lays the phones out large. */
 @media (max-width:760px){
 	.case-capa .case-visual .mockup-stage .browser,.case-capa .case-visual.cv-fit .mockup-stage .browser,.case-capa .case-visual .mockup-stage .mk-compare{display:none!important}
-	.case-capa .case-visual.cv-fit .mockup-stage{padding:66px 12px 12px!important}
-	.case-capa .case-visual.cv-fit .mockup-stage>.brand-chip{top:16px!important}
 }
 
 /* v3.54 · Acordo Certo before/after: same height for both pages.

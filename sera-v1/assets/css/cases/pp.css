@@ -1,4 +1,4 @@
-/* Paperplane Studio: card mockup (home, "next case"). The studio home in static HTML/CSS: carbon paper,
+/* Paperplane Studio: card mockup (home, "More cases" trail). The studio home in static HTML/CSS: carbon paper,
    lime accent (#F7FF9E, always with dark text). The case page has its own assets in assets/cases/paperplane/. */
 .stage-pp{background:radial-gradient(70% 60% at 72% 22%,rgba(247,255,158,.16),transparent 62%),radial-gradient(120% 100% at 18% 100%,#1D231B 0%,#0F100E 70%)}
 .sera-mockup-block:has(.stage-pp){--sbg:#0F100E}

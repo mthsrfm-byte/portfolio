@@ -81,13 +81,6 @@
 		caseColor = parseColor( getComputedStyle( doc ).getPropertyValue( '--accent' ) ) || [ 51, 71, 255 ];
 	}
 	accentVars( doc, caseColor );
-	// the next-case block carries the NEXT case's colour
-	slice( document.querySelectorAll( '.next-case' ) ).forEach( function ( nc ) {
-		var c = parseColor( getComputedStyle( nc ).getPropertyValue( '--ca' ) ) || parseColor( getComputedStyle( doc ).getPropertyValue( '--accent' ) );
-		if ( c ) {
-			accentVars( nc, c );
-		}
-	} );
 
 	/* ---------- geometry ---------- */
 	function setVW() {
@@ -284,19 +277,8 @@
 		}, 9000 );
 	}
 
-	/* ---------- next case: wrap the title text so it can carry a drawn underline ---------- */
-	slice( document.querySelectorAll( '.next-case .next-link .t' ) ).forEach( function ( t ) {
-		var tn = t.firstChild;
-		if ( tn && tn.nodeType === 3 && tn.textContent.trim() ) {
-			var sp = document.createElement( 'span' );
-			sp.className = 'cv2-nt';
-			t.insertBefore( sp, tn );
-			sp.appendChild( tn );
-		}
-	} );
-
 	var cover = hero.querySelector( '.case-hero-visual' );
-	var nextCase = document.querySelector( '.next-case' );
+	var trail = document.querySelector( '.case-trail' );
 
 	/* ---------- current chapter: a label in the header pill (wide) or a bottom pill (narrow) ----------
 	   Both open the same chapter list. The text only changes when the active chapter changes. */
@@ -551,7 +533,7 @@
 			doc.classList.toggle( 'cv2-reading', sy > lastY );
 			lastY = sy;
 		}
-		var endTop = nextCase ? nextCase.getBoundingClientRect().top : content.getBoundingClientRect().bottom;
+		var endTop = trail ? trail.getBoundingClientRect().top : content.getBoundingClientRect().bottom;
 		var inRange = idx >= 0 && endTop > vh * 0.75;
 		if ( inRange !== lastRange ) {
 			lastRange = inRange;
@@ -606,20 +588,4 @@
 		layout();
 		frame();
 	} );
-
-	/* next-case thumbnail: the 760x553 card is scaled to the frame's real width, so it always fills it
-	   (fixed per-breakpoint scales left gaps on wide phones and tablets) */
-	var nc = document.querySelector( '.next-case.has-thumb' );
-	var nt = nc && nc.querySelector( '.next-thumb' );
-	if ( nt && window.ResizeObserver ) {
-		var fit = function () {
-			var w = nt.offsetWidth;
-			if ( w ) {
-				nc.style.setProperty( '--nt-w', w + 'px' );
-				nc.style.setProperty( '--nt-s', ( w / 760 ).toFixed( 5 ) );
-			}
-		};
-		new ResizeObserver( fit ).observe( nt );
-		fit();
-	}
 } )();
