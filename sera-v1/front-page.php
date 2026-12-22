@@ -184,72 +184,77 @@ for ( $i = 1; $i <= 4; $i++ ) {
 	</div>
 </section>
 
+<?php
+// 3.64 · About "Frase com fotos": the story in one sentence. A passage between braces, {2|like this}, belongs to curiosity 2:
+// its photo sits right after it, and hovering (or tapping) either one opens the photo and lights up the note below.
+$ab_items = sera_lines( sera_mod( 'about_items' ) );
+$ab_words = function ( $t ) {
+	$out = '';
+	foreach ( preg_split( '/(?<= )/u', $t, -1, PREG_SPLIT_NO_EMPTY ) as $w ) {
+		$out .= '<span class="aw">' . esc_html( $w ) . '</span>';
+	}
+	return $out;
+};
+$ab_parts = preg_split( '/(\{\d\|[^}]+\}[.,;:!?]*)/u', (string) sera_mod( 'about_story' ), -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY );
+?>
 <section class="block" id="about">
-	<div class="wrap ab-wrap">
-		<div class="ab-bento">
-			<div class="ab-tile ab-lead reveal">
-				<span class="eyebrow"><?php sera_e( 'About', 'Sobre' ); ?></span>
-				<p class="about-text"><?php echo sera_emphasis( sera_mod( 'about_text' ) ); // phpcs:ignore ?></p>
-				<?php $chips = array_filter( array_map( 'trim', explode( ';', (string) sera_mod( 'about_chips' ) ) ) ); ?>
-				<?php if ( $chips ) : ?>
-					<ul class="ab-chips">
-						<?php foreach ( $chips as $c ) : ?>
-							<li><?php echo esc_html( $c ); ?></li>
-						<?php endforeach; ?>
-					</ul>
-				<?php endif; ?>
-			</div>
-			<figure class="ab-tile ab-me reveal" data-ab-parallax>
-				<img class="ab-me-img" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/about/me-mic.jpg' ); ?>" width="1000" height="1000" loading="lazy" decoding="async" alt="<?php echo esc_attr( sera_t( 'Matheus Serafim holding a microphone, wearing a New York cap', 'Matheus Serafim segurando um microfone, de boné New York' ) ); ?>">
-				<figcaption class="ab-me-cap"><span>Matheus Serafim</span></figcaption>
-			</figure>
+	<div class="wrap">
+		<h2 class="screen-reader-text"><?php sera_e( 'About', 'Sobre' ); ?></h2>
+		<p class="ab-story" data-ab-story>
 			<?php
-			// 3.61 · "Mosaico": each curiosity gets the shape of what it shows (figure, full photo, posters, signature).
-			$ab_items = sera_lines( sera_mod( 'about_items' ) );
-			$ab_kinds = array( 1 => 'num', 2 => 'place', 3 => 'film', 4 => 'tongue' );
+			ob_start();
+			foreach ( $ab_parts as $ab_part ) {
+				if ( ! preg_match( '/^\{(\d)\|([^}]+)\}(.*)$/u', $ab_part, $m ) || ! isset( $ab_items[ $m[1] - 1 ] ) ) {
+					echo $ab_words( preg_replace( '/\{\d\||\}/', '', $ab_part ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside.
+					continue;
+				}
+				$ab_n    = (int) $m[1];
+				$ab_imgs = sera_about_imgs( $ab_n, true );
+				// The last word, the photo and the punctuation never split across lines.
+				$ab_cut  = mb_strrpos( $m[2], ' ' );
+				$ab_head = false === $ab_cut ? '' : mb_substr( $m[2], 0, $ab_cut + 1 );
+				$ab_tail = false === $ab_cut ? $m[2] : mb_substr( $m[2], $ab_cut + 1 );
+				printf( '<span class="ab-k" role="button" tabindex="0" aria-describedby="ab-note-%1$d" data-ab="%1$d">%2$s<span class="ab-nb"><span class="aw">%3$s</span>', $ab_n, $ab_words( $ab_head ), esc_html( $ab_tail ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+				if ( $ab_imgs ) {
+					echo '<span class="ab-ph ab-ph-' . $ab_n . ( count( $ab_imgs ) > 1 ? ' is-two' : '' ) . '">'; // phpcs:ignore
+					foreach ( $ab_imgs as $ab_src ) {
+						echo '<img src="' . esc_url( $ab_src ) . '" alt="" loading="lazy" decoding="async">';
+					}
+					echo '</span>';
+				}
+				echo ( '' !== $m[3] ? '<span class="aw ab-pt">' . esc_html( $m[3] ) . '</span>' : '' ) . '</span></span>';
+			}
+			echo trim( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput
+			?>
+		</p>
+		<ul class="ab-notes">
+			<?php
 			foreach ( $ab_items as $n => $item ) :
 				$i     = $n + 1;
 				$parts = array_map( 'trim', explode( '|', $item, 2 ) );
-				$title = count( $parts ) > 1 ? $parts[0] : '';
-				$body  = count( $parts ) > 1 ? $parts[1] : $parts[0];
-				$kind  = isset( $ab_kinds[ $i ] ) ? $ab_kinds[ $i ] : 'plain';
-				$imgs  = sera_about_imgs( $i );
-				$fig   = false;
-				if ( 'num' === $kind ) {
-					// The blog's reach becomes the figure; the sentence loses that clause so it isn't said twice.
-					$cut = preg_replace( '/ (that reached over 1M organic visitors a month|que chegou a mais de 1 milhão de visitas orgânicas por mês)\./u', '.', $body, 1, $hit );
-					if ( $hit ) {
-						$body = $cut;
-						$fig  = true;
-					}
-				}
-				$title_html = esc_html( $title );
-				if ( 'tongue' === $kind ) {
-					$title_html = preg_replace( '/\bespresso\b/u', '<em>espresso</em>', $title_html, 1 );
-				}
 				?>
-				<article class="ab-tile ab-fact ab-<?php echo esc_attr( $kind ); ?> reveal">
-					<?php if ( 'place' === $kind && $imgs ) : ?>
-						<img class="ab-bg" src="<?php echo esc_url( $imgs[0] ); ?>" alt="" loading="lazy" decoding="async">
-					<?php endif; ?>
-					<div class="ab-txt">
-						<?php if ( $title ) : ?><h3><?php echo $title_html; // phpcs:ignore ?></h3><?php endif; ?>
-						<p><?php echo esc_html( $body ); ?></p>
-						<?php if ( $fig ) : ?>
-							<p class="ab-figure">1M+</p>
-							<p class="ab-figure-l"><?php sera_e( 'organic visitors a month', 'visitas orgânicas por mês' ); ?></p>
-						<?php endif; ?>
-					</div>
-					<?php if ( 'place' !== $kind && $imgs ) : ?>
-						<div class="ab-pic" aria-hidden="true">
-							<?php foreach ( $imgs as $src ) : ?>
-								<img src="<?php echo esc_url( $src ); ?>" alt="" loading="lazy" decoding="async">
-							<?php endforeach; ?>
-						</div>
-					<?php endif; ?>
-				</article>
+				<li id="ab-note-<?php echo (int) $i; ?>" data-ab="<?php echo (int) $i; ?>">
+					<?php if ( count( $parts ) > 1 ) : ?><h3><?php echo esc_html( rtrim( $parts[0], '.' ) ); ?></h3><?php endif; ?>
+					<p><?php echo esc_html( end( $parts ) ); ?></p>
+				</li>
 			<?php endforeach; ?>
-		</div>
+		</ul>
+		<?php $chips = array_filter( array_map( 'trim', explode( ';', (string) sera_mod( 'about_chips' ) ) ) ); ?>
+		<?php if ( $chips ) : ?>
+			<p class="ab-edu"><?php echo esc_html( implode( '. ', $chips ) ); ?>.</p>
+		<?php endif; ?>
+	</div>
+	<div class="ab-pop" aria-hidden="true">
+		<?php foreach ( array_keys( $ab_items ) as $n ) : ?>
+			<?php $ab_imgs = sera_about_imgs( $n + 1 ); ?>
+			<?php if ( $ab_imgs ) : ?>
+				<div class="ab-big<?php echo count( $ab_imgs ) > 1 ? ' is-two' : ''; ?>" data-ab-big="<?php echo (int) $n + 1; ?>">
+					<?php foreach ( $ab_imgs as $ab_src ) : ?>
+						<img src="<?php echo esc_url( $ab_src ); ?>" alt="" loading="lazy" decoding="async">
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+		<?php endforeach; ?>
 	</div>
 </section>
 

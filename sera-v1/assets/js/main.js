@@ -1595,29 +1595,6 @@
 	update();
 } )();
 
-/* v3.6.6 · About list on touch / narrow screens: show each line's polaroid while it crosses the middle
-   of the screen (there's no hover there). */
-( function () {
-	var items = [].slice.call( document.querySelectorAll( '.about-list li' ) );
-	if ( ! items.length || ! window.IntersectionObserver ) {
-		return;
-	}
-	var mq = window.matchMedia( '(max-width: 1080px), (hover: none)' );
-	var io = new IntersectionObserver( function ( entries ) {
-		if ( ! mq.matches ) {
-			return;
-		}
-		entries.forEach( function ( e ) {
-			e.target.classList.toggle( 'is-seen', e.isIntersecting );
-		} );
-	}, { rootMargin: '-38% 0px -38% 0px' } );
-	items.forEach( function ( li ) {
-		if ( li.querySelector( '.about-pop' ) ) {
-			io.observe( li );
-		}
-	} );
-} )();
-
 /* Back to top everywhere (touch devices skip the smooth-scroll module above). The #top target is the
    sticky header, so the native anchor jump does nothing; scroll to 0 instead. */
 ( function () {

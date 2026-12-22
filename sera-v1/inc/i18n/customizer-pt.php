@@ -3,7 +3,7 @@
  * Brazilian Portuguese defaults for the Customizer copy (Home at /pt/).
  *
  * Same line formats as sera_fields() (inc/customizer.php): xp_items "período | empresa | cargo | descrição"
- * (use "hoje" or "now" in the period to mark the current job), about_items "título | texto",
+ * (use "hoje" or "now" in the period to mark the current job), about_items "título | texto", about_story {n|passage tied to curiosity n},
  * about_chips separated by ";", hero_rotate separated by "," (the 1st word must be in hero_title).
  * E-mails, URLs, slugs and the case order are shared by both languages and are not here.
  *
@@ -73,7 +73,7 @@ function sera_fields_pt() {
 		),
 		'xp_more'         => 'Antes disso: Jüssi (Honda), Laureate International Universities e Procuradoria-Geral da Fazenda Nacional (PGFN), 2015–2019.',
 		// About.
-		'about_text'      => 'Estudei comunicação, comecei no setor público e me mudei para São Paulo em 2017 para trabalhar com produto. Desde então, quase tudo que faço é tentar deixar o dinheiro *previsível* para quem não pode ser pego de surpresa.',
+		'about_story'     => 'Eu era o menino que {1|queria construir um Game Boy}. {3|Dirigi dois curtas}, comecei a carreira {2|em Brasília} e me mudei para São Paulo em 2017 para trabalhar com produto. Desde então, quase tudo que faço é tentar deixar o dinheiro previsível para quem não pode ser pego de surpresa. Em {4|português, inglês e espresso}.',
 		'about_items'     => implode(
 			"\n",
 			array(

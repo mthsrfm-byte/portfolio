@@ -73,7 +73,7 @@ function sera_fields() {
 		) ),
 		'xp_more' => array( 'experience', 'Rodapé da experiência', 'textarea', 'Before that: Jüssi (Honda), Laureate International Universities, and Brazil’s National Treasury Attorney’s Office (PGFN), 2015–2019.' ),
 		// About.
-		'about_text'  => array( 'about', 'Texto (use *palavra* para destacar em azul)', 'textarea', 'I studied communication, started in the public sector and moved to São Paulo in 2017 to work on products. Since then most of my work has been about making money *predictable* for people who can’t afford surprises.' ),
+		'about_story' => array( 'about', 'Texto (use {1|trecho} para ligar o trecho à curiosidade 1 e à foto dela)', 'textarea', 'I was the kid who {1|wanted to build a Game Boy}. I {3|directed two short films}, started my career {2|in Brasília} and moved to São Paulo in 2017 to work on products. Since then most of my work has been about making money predictable for people who can’t afford surprises. In {4|Portuguese, English and espresso}.' ),
 		'about_items' => array( 'about', 'Curiosidades — uma por linha: título | texto', 'textarea', implode(
 			"\n",
 			array(
@@ -83,10 +83,10 @@ function sera_fields() {
 				'Fluent in Portuguese, English and espresso. | I work with global teams in both languages, powered by a lot of good coffee.',
 			)
 		) ),
-		'about_img_1' => array( 'about', 'Foto do hover da curiosidade 1 (ex.: você criança)', 'image', '' ),
-		'about_img_2' => array( 'about', 'Foto do hover da curiosidade 2 (opcional)', 'image', '' ),
-		'about_img_3' => array( 'about', 'Foto do hover da curiosidade 3 (opcional; padrão: pôsteres dos curtas)', 'image', '' ),
-		'about_img_4' => array( 'about', 'Foto do hover da curiosidade 4 (opcional)', 'image', '' ),
+		'about_img_1' => array( 'about', 'Foto da curiosidade 1 (padrão: você criança)', 'image', '' ),
+		'about_img_2' => array( 'about', 'Foto da curiosidade 2 (opcional)', 'image', '' ),
+		'about_img_3' => array( 'about', 'Foto da curiosidade 3 (opcional; padrão: pôsteres dos curtas)', 'image', '' ),
+		'about_img_4' => array( 'about', 'Foto da curiosidade 4 (opcional)', 'image', '' ),
 		'about_chips' => array( 'about', 'Formação (separada por ponto e vírgula)', 'text', 'B.A. Organisational Communication, UnB; UX/UI Specialisation, EBAC; Design Leadership · Design Systems & Ops' ),
 		// SEO.
 		'seo_title'       => array( 'seo', 'Título da Home no Google e nas prévias de link', 'text', 'Matheus Serafim · Product Designer & Builder in fintech' ),

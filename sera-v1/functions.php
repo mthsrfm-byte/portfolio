@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SERA_VERSION', '3.63.0' );
+define( 'SERA_VERSION', '3.64.0' );
 
 require_once get_template_directory() . '/inc/i18n.php';
 require_once get_template_directory() . '/inc/i18n/customizer-pt.php';
@@ -262,7 +262,7 @@ add_filter(
 );
 
 /**
- * Preload the two fonts used above the fold, and the hero photo on the home.
+ * Preload the two fonts used above the fold.
  */
 add_action(
 	'wp_head',
@@ -270,16 +270,6 @@ add_action(
 		$uri = get_template_directory_uri() . '/assets/fonts/';
 		foreach ( array( 'bricolage-grotesque.woff2', 'geist.woff2' ) as $f ) {
 			printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( $uri . $f ) );
-		}
-		if ( is_front_page() ) {
-			$id     = (int) sera_mod( 'hero_photo' );
-			$srcset = $id ? wp_get_attachment_image_srcset( $id, 'large' ) : '';
-			$sizes  = $id ? wp_get_attachment_image_sizes( $id, 'large' ) : '';
-			$extra  = '';
-			if ( $srcset ) {
-				$extra = ' imagesrcset="' . esc_attr( $srcset ) . '"' . ( $sizes ? ' imagesizes="' . esc_attr( $sizes ) . '"' : '' );
-			}
-			printf( '<link rel="preload" as="image" href="%s" fetchpriority="high"%s>' . "\n", esc_url( sera_photo_url() ), $extra ); // phpcs:ignore WordPress.Security.EscapeOutput
 		}
 		echo '<script>document.documentElement.className=document.documentElement.className.replace("no-js","js");</script>' . "\n";
 	},

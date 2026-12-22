@@ -1,6 +1,6 @@
 # 3D model: right type, compressed on the wire, cached for a year (the URL carries the theme version).
 <IfModule mod_mime.c>
-  AddType model/gltf-binary .glb
+  AddType model/gltf-binary .glb .bin
 </IfModule>
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE model/gltf-binary

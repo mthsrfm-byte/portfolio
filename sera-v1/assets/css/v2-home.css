@@ -157,14 +157,6 @@ html.is-v2 .xp-row:first-child .when::after{content:"";position:absolute;left:0;
   html.is-v2 .xp-row>*{padding-left:26px}
 }
 
-/* ---------- about ---------- */
-html.is-v2 .about-text em{background:linear-gradient(currentColor,currentColor) 0 92%/0 max(2px,.05em) no-repeat;transition:background-size 1.2s var(--v2-ease-out) .3s}
-html.is-v2 .about .reveal.is-in .about-text em{background-size:100% max(2px,.05em)}
-html.is-v2 .about .chip{background:transparent;border-color:var(--v2-hair-2)}
-html.is-v2 .about-list{border-top-color:var(--v2-hair-2)}
-html.is-v2 .about-list li{border-bottom-color:var(--v2-hair)}
-html.is-v2 .about-list .k{font-variant-numeric:tabular-nums}
-
 
 @media (prefers-reduced-motion:reduce){
   html.is-v2 .hb-av li i::after,html.is-v2 .xp-row:first-child .when::after{animation:none;opacity:0}

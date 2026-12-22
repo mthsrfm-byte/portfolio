@@ -13,6 +13,8 @@ O site é um tema WordPress clássico em `sera-v1/`. Cada push na `main` que mex
 - Artefatos: `template-parts/artifacts/<prefixo>.php`; telas de produto em `inc/screens*.php`; mockups em `template-parts/mockups/*.php` (registrar em `sera_mockups()` em `inc/template-tags.php`).
 - CSS: `assets/css/main.css`, `case.css`, `mockups.css`, `cases/{pg,rh,wu,wb,fm,ac,nb,lm}.css`. JS: `main.js`, `case.js`, `shots.js`.
 - Cards da home: `template-parts/case-card.php` + `capa.css`/`capa.js`. Trilho no fim dos cases: `template-parts/case-trail.php` + `trail.css`/`trail.js`. Cor de cada case: `sera_case_colors()` em `inc/template-tags.php` (case novo precisa entrar ali).
+- Capa da home: `template-parts/cover.php`, `cover-pre.js` (layout e 1ª pintura) e `cover.js` (busto e grãos). A manchete é vetor em `inc/cover-words.php` (en/pt): mudar o texto exige gerar as letras de novo. `?cvdebug` + `__cvAt(segundos)` congela a animação.
+- About da home: campos `about_story` (`{n|trecho}` liga o trecho à curiosidade n) e `about_items`; `about.css`/`about.js`.
 - Textos visíveis: `sera_t( 'English', 'Português' )` / `sera_e()`. Inglês britânico; português do Brasil natural, primeira pessoa.
 
 ## Regras do site (não quebrar)

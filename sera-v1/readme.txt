@@ -93,6 +93,13 @@ Prévia: php tools/proposal-preview/build.php clinica2027
 
 == Changelog ==
 
+= 3.64.0 =
+* Capa nova: a manchete em letras pesadas com o busto 3D na frente, em preto e branco. As letras voam em volta da cabeça e viram o logo SERAFIM, depois voltam. Na rolagem, os grãos montam o logo do cabeçalho. Tem versão própria em português.
+* Capa: modelo 3D em um arquivo só (assets/models/busto.bin), bem mais leve. O retrato em ASCII continua como primeira imagem e como plano B sem WebGL.
+* About novo, "Frase com fotos": a história em uma frase grande, com fotos no meio do texto. Passar o mouse, tocar ou focar um trecho abre a foto grande e acende a nota dele.
+* Aparência › Personalizar › Sobre: o texto agora é o campo "Texto", com {1|trecho} para ligar um trecho à curiosidade 1.
+* Limpeza: saíram os modelos .glb, o GLTFLoader, a imagem de reserva da capa e o CSS/JS do About antigo.
+
 = 3.63.0 =
 * Home, cards dos cases: "Capa colorida". Cada card usa a cor da marca (sera_case_colors), com o nome do
   case estourando de leve no topo e nas laterais, as telas encostadas no nome, a frase + "Ler case" à
