@@ -284,22 +284,6 @@ html.at-end .case-toc{opacity:0;pointer-events:none}
 .venn-legend i{width:6px;height:6px;border-radius:50%;background:#F8D63E}
 /* v2.3: qualitative stat tiles (no internal figures) */
 .stat.is-word b{font-size:clamp(30px,3.1vw,46px);line-height:1;letter-spacing:-.03em}
-
-/* next case (page.php): the next case's accent as a left border + a small hero thumbnail */
-.next-case.is-pg{--ca:#FF0A8C}.next-case.is-rh{--ca:#FF009B}.next-case.is-wu{--ca:#FFDD00}.next-case.is-wb{--ca:#F8D63E}.next-case.is-fm{--ca:#FF8A89}.next-case.is-ac{--ca:#1F4FE0}.next-case.is-nb{--ca:#FF3B00}.next-case.is-pp{--ca:#C9D46A}
-.next-case{border-left:4px solid var(--ca,var(--accent))}
-.next-case.has-thumb{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:28px;align-items:center}
-.next-thumb{position:relative;height:160px;border-radius:16px;overflow:hidden;pointer-events:none;background:var(--bg-2);contain:layout paint}
-/* v3.6.9: the thumbnail is the home card's visual (same scales the home uses), rendered at card size and shrunk as one piece */
-.next-thumb .nt-card{position:absolute;left:0;top:0;display:block;width:760px;height:553px;margin:0;border:0;border-radius:0;box-shadow:none;transform:scale(.2895);transform-origin:0 0;content-visibility:visible;contain:none;overflow:hidden}
-.next-thumb .nt-card .case-visual{height:100%;min-height:0}
-.next-thumb .brand-chip,.next-thumb .device-cap,.next-thumb .stage-dots{display:none}
-@media (max-width:640px){
-  .next-case.has-thumb{grid-template-columns:1fr}
-  .next-thumb{order:-1;height:180px}
-  .next-thumb .nt-card{width:100%;height:100%;transform:none}
-  .next-thumb .nt-card .case-visual{transform:scale(.5);transform-origin:50% 0;width:200%;height:200%;margin-left:-50%}
-}
 /* v3.1: phone polish (≤640 px): slightly tighter cards, smaller radii, calmer gaps */
 @media (max-width:640px){
   .art{margin-top:36px}
@@ -320,17 +304,3 @@ html.at-end .case-toc{opacity:0;pointer-events:none}
   .gap-row{padding:14px 16px;border-radius:14px}
 }
 .case-toc{display:none!important}
-/* v3.7 · next-case thumbnail = just the phone, cropped at the top like a peek; on hover it zooms in and rises */
-.next-thumb .browser,.next-thumb .device~.device,.next-thumb .shots-sb{display:none!important}
-.next-thumb .mockup-stage,.next-thumb .ac-hero-stage{display:flex!important;justify-content:center;align-items:flex-start;padding:70px 0 0!important;margin:0!important;width:100%!important;height:100%;gap:0;overflow:visible}
-.next-thumb .ac-hero-stage{padding:0!important}
-.next-thumb .device{position:relative!important;left:auto!important;top:auto!important;right:auto!important;margin:0!important;--s:.95!important;transform:none!important;flex:none;
-	transition:translate .6s cubic-bezier(.2,.8,.2,1),scale .6s cubic-bezier(.2,.8,.2,1),rotate .6s cubic-bezier(.2,.8,.2,1);transform-origin:50% 0}
-.next-thumb .device::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;border-radius:calc(64px * var(--s,1));
-	background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);background-size:250% 100%;background-position:120% 0;transition:background-position .9s cubic-bezier(.2,.8,.2,1)}
-.next-case:hover .next-thumb .device{translate:0 -46px;scale:1.12;rotate:-2deg}
-.next-case:hover .next-thumb .device::after{background-position:-30% 0}
-.next-thumb .nt-card .case-visual{transition:filter .6s ease}
-.next-case:hover .next-thumb .nt-card .case-visual{filter:saturate(1.15)}
-.next-case:hover .read .arrow,.next-case:hover .next-link .ico{translate:4px 0}
-@media (prefers-reduced-motion:reduce){.next-thumb .device,.next-thumb .device::after{transition:none}.next-case:hover .next-thumb .device{translate:none;scale:none;rotate:none}}

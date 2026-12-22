@@ -12,6 +12,7 @@ O site é um tema WordPress clássico em `sera-v1/`. Cada push na `main` que mex
 - Cases: inglês em `inc/starter-content.php`, português em `inc/i18n/cases/<slug>.php` (mesma ordem de blocos).
 - Artefatos: `template-parts/artifacts/<prefixo>.php`; telas de produto em `inc/screens*.php`; mockups em `template-parts/mockups/*.php` (registrar em `sera_mockups()` em `inc/template-tags.php`).
 - CSS: `assets/css/main.css`, `case.css`, `mockups.css`, `cases/{pg,rh,wu,wb,fm,ac,nb,lm}.css`. JS: `main.js`, `case.js`, `shots.js`.
+- Cards da home: `template-parts/case-card.php` + `capa.css`/`capa.js`. Trilho no fim dos cases: `template-parts/case-trail.php` + `trail.css`/`trail.js`. Cor de cada case: `sera_case_colors()` em `inc/template-tags.php` (case novo precisa entrar ali).
 - Textos visíveis: `sera_t( 'English', 'Português' )` / `sera_e()`. Inglês britânico; português do Brasil natural, primeira pessoa.
 
 ## Regras do site (não quebrar)

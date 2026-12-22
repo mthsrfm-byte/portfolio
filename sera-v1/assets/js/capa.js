@@ -1,8 +1,8 @@
-/* Sera · v3.44 · Selected work cards: "Capa" (template-parts/case-card.php, assets/css/capa.css)
-   1. Fit: the case name fills the card's width in one line (refit only when the width changes, so the
-      stacked phone layout can't loop), then the mockup and the cover lines are placed from it.
+/* Sera · v3.63 · Selected work cards: "Capa colorida" (template-parts/case-card.php, assets/css/capa.css)
+   1. Fit: the case name fills the card in one line and bleeds a little past its edges, then the screens are sized and placed from it:
+      they touch the foot of the letters and never reach the two lines at the bottom.
    2. Grains: near the cursor the name opens a soft hole and a canvas draws the same letters as the
-      cover's round ink grains, pushed outwards at a random angle. Never over the mockup.
+      cover's round grains, pushed outwards at a random angle. Never over the screens.
    Off under reduced motion. Scrolling is plain and native: nothing here runs per scroll frame. */
 ( function () {
 	'use strict';
@@ -13,7 +13,9 @@
 	var reduce = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 	var finePointer = window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches;
 	var PHONE = 760;
-	var FIG_RATIO = 528 / 600; // the mockup stage (width / height) on tablet and desktop
+	var PW = 417; // a phone mockup at --s:1 (mockups.css)
+	var PH = 876;
+	var BW = 1280; // a browser mockup at --bs:1
 	var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
 
 	function isPhone() {
@@ -21,242 +23,174 @@
 	}
 
 	/* ---------- 1. fit ---------- */
-	function textWidthAt100( el ) {
-		var cs = getComputedStyle( el );
-		var probe = document.createElement( 'span' );
-		probe.textContent = el.textContent;
-		probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font-size:100px;line-height:1';
-		probe.style.fontFamily = cs.fontFamily;
-		probe.style.fontWeight = cs.fontWeight;
-		probe.style.fontStretch = cs.fontStretch;
-		probe.style.letterSpacing = '-1.2px'; // -.012em at 100px
-		probe.style.textTransform = cs.textTransform;
-		document.body.appendChild( probe );
-		var w = probe.getBoundingClientRect().width || 1;
-		probe.remove();
-		return w;
+	// how tall the capitals are, in em: measured once from the font itself
+	var CAP = 0;
+	function capHeight() {
+		if ( ! CAP ) {
+			var x = document.createElement( 'canvas' ).getContext( '2d' );
+			x.font = 'condensed 800 200px "Bricolage Grotesque"';
+			CAP = ( x.measureText( 'H' ).actualBoundingBoxAscent || 140 ) / 200;
+		}
+		return CAP;
+	}
+	// the name bleeds: it runs a little past the card's top and sides, like a masthead trimmed on the page.
+	// Short names stop at a maximum height and only bleed at the top and on the left.
+	var BLEED_X = 0.055; // em
+	var BLEED_Y = 0.045;
+	function fitName( card, phone ) {
+		var mast = card.querySelector( '.cc-mast' );
+		var name = card.querySelector( '.cc-mast-t' );
+		var W = card.clientWidth;
+		var H = card.clientHeight;
+		var max = phone ? Math.min( 150, H * 0.2 ) : Math.min( 380, H * 0.44 );
+		var fs = 100;
+		// the display face has optical sizes, so width doesn't grow in a straight line with the size: a few passes
+		for ( var i = 0; i < 5; i++ ) {
+			mast.style.fontSize = fs + 'px';
+			fs = Math.min( max, fs * W / ( name.offsetWidth - 2 * BLEED_X * fs || 1 ) );
+		}
+		mast.style.fontSize = fs.toFixed( 2 ) + 'px';
+		mast.style.left = mast.style.right = ( -BLEED_X * fs ).toFixed( 1 ) + 'px';
+		var base = mast.querySelector( '.bl' ).getBoundingClientRect().bottom - mast.getBoundingClientRect().top;
+		var foot = ( capHeight() - BLEED_Y ) * fs;
+		mast.style.top = ( foot - base ).toFixed( 1 ) + 'px';
+		return foot + Math.max( 6, fs * 0.03 );
+	}
+
+	// a word never breaks or leaves its column: the proof steps down instead
+	function fitProof( card ) {
+		var el = card.querySelector( '.c2 b' );
+		if ( ! el ) {
+			return;
+		}
+		el.style.fontSize = '';
+		var fs = parseFloat( getComputedStyle( el ).fontSize ) || 0;
+		for ( var g = 0; fs && g < 24 && el.scrollWidth > el.clientWidth + 1; g++ ) {
+			fs *= 0.94;
+			el.style.fontSize = fs.toFixed( 1 ) + 'px';
+		}
+	}
+
+	// the space the text really takes (not its column), inside the card, with some air around it
+	function textBoxes( card ) {
+		var c = card.getBoundingClientRect();
+		return [].map.call( card.querySelectorAll( '.cl' ), function ( el ) {
+			var range = document.createRange();
+			range.selectNodeContents( el );
+			var boxes = [].filter.call( range.getClientRects(), function ( r ) {
+				return r.width > 1 && r.height > 1;
+			} );
+			var texts = [].map.call( el.querySelectorAll( 'h3, b, p' ), function ( t ) {
+				var r = document.createRange();
+				r.selectNodeContents( t );
+				return r.getBoundingClientRect();
+			} ).concat( el.querySelector( '.cc-cta' ) ? [ el.querySelector( '.cc-cta' ).getBoundingClientRect() ] : [] );
+			var use = texts.length ? texts : boxes;
+			var box = { l: 1e5, t: 1e5, r: -1e5, b: -1e5 };
+			use.forEach( function ( r ) {
+				box.l = Math.min( box.l, r.left - c.left - 16 );
+				box.t = Math.min( box.t, r.top - c.top - 14 );
+				box.r = Math.max( box.r, r.right - c.left + 16 );
+				box.b = Math.max( box.b, r.bottom - c.top + 14 );
+			} );
+			return box;
+		} );
+	}
+
+	function place( it, x, y, w ) {
+		it.el.style.setProperty( it.phone ? '--s' : '--bs', ( w / ( it.phone ? PW : BW ) ).toFixed( 4 ) );
+		it.el.style.left = Math.round( x ) + 'px';
+		it.el.style.top = Math.round( y ) + 'px';
 	}
 
 	function layout( card ) {
-		var mast = card.querySelector( '.cc-mast' );
-		var name = card.querySelector( '.cc-mast-t' );
-		if ( ! mast || ! name ) {
-			return;
-		}
-		flatFloor( card );
+		var fig = card.querySelector( '.cc-fig' );
 		var phone = isPhone();
 		var W = card.clientWidth;
 		var H = card.clientHeight;
-		var pad = phone ? 16 : parseFloat( getComputedStyle( mast ).left ) || 32;
-		var size = Math.min( phone ? 150 : H * 0.3, 100 * ( W - pad * 2 ) / textWidthAt100( name ) );
-		mast.style.fontSize = size + 'px';
-		// never let the name run past the card: shrink until the browser's own layout says it fits
-		for ( var g = 0; g < 30 && mast.scrollWidth > mast.clientWidth + 1; g++ ) {
-			size *= 0.97;
-			mast.style.fontSize = size + 'px';
+		if ( ! fig || ! W || ! H ) {
+			return;
 		}
-		var nameH = size * 0.8;
-		card.style.setProperty( '--mh', ( nameH + pad * 0.8 ) + 'px' );
+		var top = fitName( card, phone );
+		fitProof( card );
+		fig.style.setProperty( '--ft', top + 'px' );
+		fig.classList.add( 'cv-fit' );
+		card.classList.remove( 'is-solo' );
+		var browser = fig.querySelector( '.browser' );
+		var phones = [].slice.call( fig.querySelectorAll( '.device' ), 0, 2 );
+		if ( ! phones.length ) {
+			return;
+		}
+
 		if ( phone ) {
-			card.style.setProperty( '--fmt', ( -nameH * 0.16 ) + 'px' );
-			fitWords( card );
-			// short screens: the third metric line steps aside before the mockup gets cramped
-			card.classList.remove( 'is-tight', 'is-snug' );
-			var fig = card.querySelector( '.cc-fig' );
-			if ( fig && fig.offsetHeight < W * 0.7 ) {
-				card.classList.add( 'is-tight' );
+			card.style.setProperty( '--foot', ( card.querySelector( '.cc-lines' ).offsetHeight + 26 ) + 'px' );
+			var pw = Math.min( 330, W * 0.72 );
+			var pair = ! browser && phones.length > 1;
+			place( { el: phones[ 0 ], phone: true }, pair ? 18 : ( W - pw ) / 2, top, pw );
+			if ( pair ) {
+				place( { el: phones[ 1 ], phone: true }, 18 + pw + 10, top + 34, pw );
 			}
 			return;
 		}
-		var st = pad * 0.8 + nameH * 0.74; // the mockup covers the bottom 26% of the letters
-		// narrower cards give the mockup a little less, so the corner columns keep room for "Read case"
-		var sw = Math.min( ( H - st - pad * 1.1 ) * FIG_RATIO, W * ( W < 1000 ? 0.44 : 0.5 ) );
-		card.style.setProperty( '--st', st + 'px' );
-		card.style.setProperty( '--sw', sw + 'px' );
-		card.style.setProperty( '--fh', ( sw / FIG_RATIO ) + 'px' );
-		fitWords( card );
-		fitCorners( card );
-	}
 
-	// a cover line never breaks inside a word ("SEARCHABLE" in a narrow column): it steps down instead
-	function fitWords( card ) {
-		[].forEach.call( card.querySelectorAll( '.cl .h, .cl h3' ), function ( el ) {
-			el.style.fontSize = '';
-			var fs = parseFloat( getComputedStyle( el ).fontSize ) || 0;
-			for ( var g = 0; fs && g < 24 && el.scrollWidth > el.clientWidth + 1; g++ ) {
-				fs *= 0.94;
-				el.style.fontSize = fs.toFixed( 1 ) + 'px';
-			}
-		} );
-	}
-
-	// the bottom corners never reach the top ones: the left title steps down, then on the right the
-	// big proof number, and last the small print under the other two metrics
-	function overlaps( top, bottom ) {
-		return top && bottom && bottom.getBoundingClientRect().top < top.getBoundingClientRect().bottom + 20;
-	}
-	function shrinkUntil( el, check, floor ) {
-		var base = el ? parseFloat( getComputedStyle( el ).fontSize ) || 0 : 0;
-		for ( var f = 0.92; base && f >= floor && check(); f -= 0.08 ) {
-			el.style.fontSize = ( base * f ).toFixed( 1 ) + 'px';
-		}
-	}
-	function fitCorners( card ) {
-		var c1 = card.querySelector( '.c1' );
-		var c2 = card.querySelector( '.c2' );
-		var c3 = card.querySelector( '.c3' );
-		var c4 = card.querySelector( '.c4' );
-		card.classList.remove( 'is-snug' );
-		shrinkUntil( c3 && c3.querySelector( 'h3' ), function () {
-			return overlaps( c1, c3 );
-		}, 0.5 );
-		shrinkUntil( c2 && c2.querySelector( '.big' ), function () {
-			return overlaps( c2, c4 );
-		}, 0.6 );
-		if ( overlaps( c2, c4 ) ) {
-			card.classList.add( 'is-snug' );
-		}
-	}
-
-	/* ---------- 1b. floor, flattened (3.44.3) ----------
-	   The CSS floor is three 3D-tilted grids, blurred and masked, in every card: the browser redraws them on
-	   every scroll frame (the deck's flicker). Here the same picture is drawn once per floor size on a canvas,
-	   with the same maths as the CSS (perspective 900px, rotateX 64deg, origin at the bottom centre, 84px grid
-	   anchored centre/bottom, 1px lines at .13), and shown as a flat background. The CSS stays as the fallback. */
-	var FLOOR = {
-		d: 900,
-		th: 64 * Math.PI / 180,
-		cell: 84,
-		layers: [
-			{ blur: 0, op: 1, mask: [ [ 0, 1 ], [ 0.16, 1 ], [ 0.4, 0 ] ] },
-			{ blur: 1.3, op: 1, mask: [ [ 0.12, 0 ], [ 0.32, 1 ], [ 0.46, 1 ], [ 0.66, 0 ] ] },
-			{ blur: 3.4, op: 0.85, mask: [ [ 0.4, 0 ], [ 0.6, 1 ], [ 0.78, 0.6 ], [ 0.96, 0 ] ] },
-		],
-	};
-	var floors = {}; // "w×h" → blob URL, shared by every card of that size
-	function floorImage( w, h, done ) {
-		var key = w + 'x' + h;
-		if ( floors[ key ] ) {
-			if ( floors[ key ].url ) {
-				done( floors[ key ].url );
+		// the group at its ideal size: [ element, x, y, width, height ]
+		function group( solo ) {
+			var g = [];
+			if ( browser && ! solo ) {
+				browser.style.setProperty( '--bs', '.53125' );
+				card.ccBH = browser.offsetHeight || card.ccBH || 440;
+				g.push( { el: browser, x: 0, y: 0, w: 680, h: card.ccBH } );
+				g.push( { el: phones[ 0 ], phone: true, x: 550, y: 70, w: 212, h: 212 * PH / PW } );
 			} else {
-				floors[ key ].wait.push( done );
+				phones.slice( 0, solo ? 1 : 2 ).forEach( function ( p, i ) {
+					g.push( { el: p, phone: true, x: i * 288, y: i * 56, w: 262, h: 262 * PH / PW } );
+				} );
 			}
-			return;
+			return g;
 		}
-		floors[ key ] = { url: '', wait: [ done ] };
-		var dpr = Math.min( 2, window.devicePixelRatio || 1 );
-		var out = document.createElement( 'canvas' );
-		out.width = Math.round( w * dpr );
-		out.height = Math.round( h * dpr );
-		var o = out.getContext( '2d' );
-		var cs = Math.cos( FLOOR.th );
-		var sn = Math.sin( FLOOR.th );
-		var half = w * 0.8; // the plane is 160% of the floor wide (left/right -30%)
-		function P( X, Y ) {
-			var s = FLOOR.d / ( FLOOR.d - Y * sn );
-			return [ ( w / 2 + X * s ) * dpr, ( h + Y * cs * s ) * dpr ];
-		}
-		function quad( c, a, b, e, f ) {
-			c.moveTo( a[ 0 ], a[ 1 ] );
-			c.lineTo( b[ 0 ], b[ 1 ] );
-			c.lineTo( e[ 0 ], e[ 1 ] );
-			c.lineTo( f[ 0 ], f[ 1 ] );
-			c.closePath();
-		}
-		FLOOR.layers.forEach( function ( L ) {
-			var cv = document.createElement( 'canvas' );
-			cv.width = out.width;
-			cv.height = out.height;
-			var c = cv.getContext( '2d' );
-			c.fillStyle = 'rgba(17,17,16,.13)';
-			// horizontal lines: 1px bands at the top of each cell, cells stacked up from the bottom edge
-			for ( var Y = -FLOOR.cell; Y >= -h; Y -= FLOOR.cell ) {
-				c.beginPath();
-				quad( c, P( -half, Y ), P( half, Y ), P( half, Y + 1 ), P( -half, Y + 1 ) );
-				c.fill();
+		var texts = textBoxes( card );
+		function fits( g, k ) {
+			var last = g[ g.length - 1 ];
+			var total = ( last.x + last.w ) * k;
+			var x0 = ( W - total ) / 2;
+			if ( x0 < 20 ) {
+				return false;
 			}
-			// vertical lines: 1px bands at the left of each cell, the grid centred
-			for ( var X = -FLOOR.cell / 2 - Math.ceil( half / FLOOR.cell ) * FLOOR.cell; X < half; X += FLOOR.cell ) {
-				if ( X + 1 < -half ) {
-					continue;
+			return g.every( function ( it ) {
+				var l = x0 + it.x * k;
+				var t = top + it.y * k;
+				var r = l + it.w * k;
+				var b = t + it.h * k;
+				// whole, or cut well above the rounded corners
+				var cut = b - H;
+				if ( cut > -10 && cut < it.w * k * 0.27 ) {
+					return false;
 				}
-				c.beginPath();
-				quad( c, P( X, 0 ), P( X + 1, 0 ), P( X + 1, -h ), P( X, -h ) );
-				c.fill();
-			}
-			// blur, then the mask (bottom → top, in the floor box), then opacity: the CSS order
-			var src = cv;
-			if ( L.blur ) {
-				var b = document.createElement( 'canvas' );
-				b.width = cv.width;
-				b.height = cv.height;
-				var bc = b.getContext( '2d' );
-				if ( 'filter' in bc ) {
-					bc.filter = 'blur(' + ( L.blur * dpr ) + 'px)';
-					bc.drawImage( cv, 0, 0 );
-				} else {
-					// no canvas filters: soften by drawing small and back up
-					var k = 1 / ( 1 + L.blur );
-					var t = document.createElement( 'canvas' );
-					t.width = Math.max( 1, Math.round( cv.width * k ) );
-					t.height = Math.max( 1, Math.round( cv.height * k ) );
-					t.getContext( '2d' ).drawImage( cv, 0, 0, t.width, t.height );
-					bc.imageSmoothingQuality = 'high';
-					bc.drawImage( t, 0, 0, b.width, b.height );
-				}
-				src = b;
-			}
-			var m = src.getContext( '2d' );
-			m.filter = 'none';
-			m.globalCompositeOperation = 'destination-in';
-			var g = m.createLinearGradient( 0, src.height, 0, 0 );
-			L.mask.forEach( function ( st ) {
-				g.addColorStop( st[ 0 ], 'rgba(0,0,0,' + st[ 1 ] + ')' );
+				return texts.every( function ( x ) {
+					return r <= x.l || l >= x.r || b <= x.t || t >= x.b;
+				} );
 			} );
-			m.fillStyle = g;
-			m.fillRect( 0, 0, src.width, src.height );
-			o.globalAlpha = L.op;
-			o.drawImage( src, 0, 0 );
+		}
+		function best( g, from, to ) {
+			for ( var k = from; k >= to; k -= 0.02 ) {
+				if ( fits( g, k ) ) {
+					return k;
+				}
+			}
+			return 0;
+		}
+		var g = group( false );
+		var k = best( g, W > 1100 ? 1.04 : 1, 0.66 );
+		if ( ! k ) {
+			card.classList.add( 'is-solo' );
+			g = group( true );
+			k = best( g, 1.16, 0.5 ) || 0.7;
+		}
+		var last = g[ g.length - 1 ];
+		var x0 = ( W - ( last.x + last.w ) * k ) / 2;
+		g.forEach( function ( it ) {
+			place( it, x0 + it.x * k, top + it.y * k, it.w * k );
 		} );
-		o.globalAlpha = 1;
-		function finish( url ) {
-			floors[ key ].url = url;
-			floors[ key ].wait.forEach( function ( fn ) {
-				fn( url );
-			} );
-			floors[ key ].wait = [];
-		}
-		if ( out.toBlob && window.URL && URL.createObjectURL ) {
-			out.toBlob( function ( blob ) {
-				if ( blob ) {
-					finish( URL.createObjectURL( blob ) );
-				}
-			} );
-		} else {
-			finish( out.toDataURL() );
-		}
-	}
-	function flatFloor( card ) {
-		var fl = card.querySelector( '.cc-floor' );
-		if ( ! fl ) {
-			return;
-		}
-		var w = fl.clientWidth;
-		var h = fl.clientHeight;
-		if ( ! w || ! h ) {
-			return;
-		}
-		var key = w + 'x' + h;
-		fl.ccKey = key;
-		try {
-			floorImage( w, h, function ( url ) {
-				if ( fl.ccKey === key ) {
-					fl.style.backgroundImage = 'url("' + url + '")';
-					fl.classList.add( 'is-flat' );
-				}
-			} );
-		} catch ( e ) {} // the CSS floor stays
 	}
 
 	/* ---------- 2. grains ---------- */
@@ -310,7 +244,8 @@
 	function grains( card ) {
 		var mast = card.querySelector( '.cc-mast' );
 		var name = card.querySelector( '.cc-mast-t' );
-		var fig = card.querySelector( '.cc-fig' );
+		var frames = [].slice.call( card.querySelectorAll( '.cc-fig .browser, .cc-fig .device, .cc-fig > img' ) );
+		var color = getComputedStyle( mast ).color;
 		var pts = [];
 		var W = 0;
 		var H = 0;
@@ -353,7 +288,7 @@
 			x.fillStyle = '#000';
 			x.textBaseline = 'alphabetic';
 			x.fillText( txt, 0, baseline );
-			// the cover's dust grains: round ink dots of 1.75px on a jittered grid, each with its own seed
+			// the cover's dust grains: round dots of 1.75px on a jittered grid, each with its own seed
 			var data = x.getImageData( 0, 0, off.width, off.height ).data;
 			var step = 2.6;
 			for ( var cy = 0; cy < off.height; cy += step ) {
@@ -362,7 +297,8 @@
 					var hy = cy + Math.random() * step;
 					var xi = Math.min( off.width - 1, hx | 0 );
 					var yi = Math.min( off.height - 1, hy | 0 );
-					if ( data[ ( yi * off.width + xi ) * 4 + 3 ] > 120 ) {
+					var inside = hx > -mast.offsetLeft && hx < card.clientWidth - mast.offsetLeft && hy > -mast.offsetTop; // not the trimmed part
+					if ( inside && data[ ( yi * off.width + xi ) * 4 + 3 ] > 120 ) {
 						pts.push( { hx: hx, hy: hy, r: Math.random(), ox: 0, oy: 0 } );
 					}
 				}
@@ -372,7 +308,6 @@
 		function frame() {
 			raf = 0;
 			var mr = mast.getBoundingClientRect();
-			var fr = fig.getBoundingClientRect();
 			var d = placeDust( mr );
 			var ctx = d.ctx;
 			R += ( RT - R ) * 0.14;
@@ -383,12 +318,22 @@
 			ctx.setTransform( 1, 0, 0, 1, 0, 0 );
 			ctx.clearRect( 0, 0, d.cv.width, d.cv.height );
 			ctx.setTransform( d.dpr, 0, 0, d.dpr, ( mr.left - d.x ) * d.dpr, ( mr.top - d.y ) * d.dpr );
-			// never draw over the mockup: clip it out
+			// never draw over the screens: clip each one out
 			ctx.save();
-			ctx.beginPath();
-			ctx.rect( -MARGIN, -MARGIN, W + 2 * MARGIN, H + 2 * MARGIN );
-			ctx.rect( fr.left - mr.left, fr.top - mr.top, fr.width, fr.height );
-			ctx.clip( 'evenodd' );
+			frames.forEach( function ( f ) {
+				var fr = f.getBoundingClientRect();
+				if ( ! fr.width ) {
+					return;
+				}
+				ctx.beginPath();
+				ctx.rect( -MARGIN, -MARGIN, W + 2 * MARGIN, H + 2 * MARGIN );
+				if ( ctx.roundRect ) {
+					ctx.roundRect( fr.left - mr.left, fr.top - mr.top, fr.width, fr.height, f.classList.contains( 'device' ) ? fr.width * 0.16 : 10 );
+				} else {
+					ctx.rect( fr.left - mr.left, fr.top - mr.top, fr.width, fr.height );
+				}
+				ctx.clip( 'evenodd' );
+			} );
 			var inner = R * 0.66;
 			var reach = R * 1.1 + 1;
 			var busy = RT > 0 || R > 0.6;
@@ -445,7 +390,7 @@
 				path.moveTo( px + rad, py );
 				path.arc( px, py, rad, 0, 6.2832 );
 			}
-			ctx.fillStyle = '#111110';
+			ctx.fillStyle = color;
 			for ( var b = 0; b < LEVELS; b++ ) {
 				ctx.globalAlpha = ( b + 0.5 ) / LEVELS;
 				ctx.fill( paths[ b ] );

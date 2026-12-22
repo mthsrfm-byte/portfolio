@@ -153,7 +153,7 @@
 	} )();
 
 	/* ---- mockup motion (v3.2) ----
-	   Arms every .mk-anim stage (except the decorative next-case thumbnail) so mockups.css can run:
+	   Arms every .mk-anim stage so mockups.css can run:
 	   · .is-in   once, the first time a stage is properly on screen (entrance choreography);
 	   · .is-live while ≥40% of it is on screen (or it fills half the viewport), so the 7.2 s loops
 	              only run when someone can see them and pause off screen or in a hidden tab;
@@ -162,9 +162,7 @@
 	   Nothing is armed under reduced motion or without IntersectionObserver, so the static,
 	   fully visible mockups remain the default. */
 	( function () {
-		var stages = [].slice.call( document.querySelectorAll( '.mk-anim' ) ).filter( function ( s ) {
-			return ! s.closest( '.next-thumb' );
-		} );
+		var stages = [].slice.call( document.querySelectorAll( '.mk-anim' ) );
 		if ( ! stages.length || reduce || ! hasIO ) {
 			return;
 		}

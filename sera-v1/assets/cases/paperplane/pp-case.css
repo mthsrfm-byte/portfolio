@@ -2,7 +2,6 @@ html:has(.pp-case){scroll-behavior:auto}
 .pp-case{position:relative;display:block;background:var(--bg);color:var(--ink-2);font:400 17px/1.55 var(--sans);overflow-x:clip}
 .pp-case h1,.pp-case h2,.pp-case h3,.pp-case h4{font-weight:inherit}
 .pp-case .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-.pp-next .next-case{border-left:4px solid var(--ca,var(--accent))}.pp-next .next-case.is-pg{--ca:#FF0A8C}.pp-next .next-case.is-rh{--ca:#FF009B}.pp-next .next-case.is-wu{--ca:#FFDD00}.pp-next .next-case.is-wb{--ca:#F8D63E}.pp-next .next-case.is-fm{--ca:#FF8A89}.pp-next .next-case.is-ac{--ca:#1F4FE0}.pp-next .next-case.is-nb{--ca:#FF3B00}
 .js.boot .pp-case [data-hero],.js.boot .pp-case .pp-hero-title,.js.boot .pp-case .pp-hero-shot{animation:pp-mostrar 0s 2.4s forwards}
 @keyframes pp-mostrar{to{opacity:1}}
 @property --bg{syntax:"<color>";inherits:true;initial-value:#F4EEE8}
@@ -48,9 +47,6 @@ html:not(.js) .pp-case .pp-zone[data-theme="dark"]{--bg:#121311;--surface:#1C1D1
 .pp-case svg use{fill:none}
 .pp-case main:focus{outline:none}
 .pp-case main{overflow-x:clip}
-@media (max-width:1120px){}
-@media (max-width:860px){}
-@media (max-width:420px){}
 .pp-case .pp-col{width:min(760px,100% - 2*var(--gutter));margin-inline:auto}
 .pp-case .pp-wide{width:min(1200px,100% - 2*var(--gutter));margin-inline:auto}
 .pp-case .pp-chapter{padding-top:clamp(96px,11vw,150px)}

@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SERA_VERSION', '3.62.0' );
+define( 'SERA_VERSION', '3.63.0' );
 
 require_once get_template_directory() . '/inc/i18n.php';
 require_once get_template_directory() . '/inc/i18n/customizer-pt.php';
@@ -140,14 +140,14 @@ add_action(
 
 		wp_enqueue_style( 'sera-main', $uri . '/assets/css/main.css', array(), sera_asset_ver( 'assets/css/main.css' ) );
 
-		$needs_mockups = is_front_page() || $is_case || ( ! $is_pp && is_singular() && has_block( 'sera/mockup' ) );
+		$needs_mockups = is_front_page() || $is_case || $is_pp || ( is_singular() && has_block( 'sera/mockup' ) );
 		if ( $needs_mockups ) {
 			wp_enqueue_style( 'sera-mockups', $uri . '/assets/css/mockups.css', array( 'sera-main' ), sera_asset_ver( 'assets/css/mockups.css' ) );
 			// Real-screenshot frames + pair-card sliders (Research Hub hero is on the home page too).
 			wp_enqueue_style( 'sera-shots', $uri . '/assets/css/shots.css', array( 'sera-mockups' ), sera_asset_ver( 'assets/css/shots.css' ) );
 			// Lume screens in code (home card + case).
 			wp_enqueue_style( 'sera-lume-ui', $uri . '/assets/css/lume-ui.css', array( 'sera-mockups' ), sera_asset_ver( 'assets/css/lume-ui.css' ) );
-			// Paperplane card (home, and the "next case" thumbnail on the case before it).
+			// Paperplane card (home, and the "More cases" trail at the end of the other cases).
 			wp_enqueue_style( 'sera-case-pp-card', $uri . '/assets/css/cases/pp.css', array( 'sera-mockups' ), sera_asset_ver( 'assets/css/cases/pp.css' ) );
 		}
 
@@ -186,7 +186,7 @@ add_action(
 		if ( is_front_page() ) {
 			wp_enqueue_style( 'sera-v2-home', $uri . '/assets/css/v2-home.css', array( 'sera-v2' ), sera_asset_ver( 'assets/css/v2-home.css' ) );
 			wp_enqueue_script( 'sera-v2-home', $uri . '/assets/js/v2-home.js', array( 'sera-v2', 'sera-case-js' ), sera_asset_ver( 'assets/js/v2-home.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
-			// 3.44 · Selected work cards "Capa": after the v2 layer, so its deck rules stay and only the card's inside changes.
+			// 3.63 · Selected work cards "Capa colorida": after the v2 layer, so its deck rules stay and only the card's inside changes.
 			wp_enqueue_style( 'sera-capa', $uri . '/assets/css/capa.css', array( 'sera-v2-home', 'sera-mockups' ), sera_asset_ver( 'assets/css/capa.css' ) );
 			// Experience "Masthead": its own file, after the v2 home layer.
 			wp_enqueue_style( 'sera-experience', $uri . '/assets/css/experience.css', array( 'sera-v2-home' ), sera_asset_ver( 'assets/css/experience.css' ) );
@@ -194,13 +194,19 @@ add_action(
 			wp_enqueue_style( 'sera-about', $uri . '/assets/css/about.css', array( 'sera-v2-home' ), sera_asset_ver( 'assets/css/about.css' ) );
 			wp_enqueue_script( 'sera-about', $uri . '/assets/js/about.js', array(), sera_asset_ver( 'assets/js/about.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 			wp_enqueue_script( 'sera-capa', $uri . '/assets/js/capa.js', array( 'sera-main' ), sera_asset_ver( 'assets/js/capa.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
-			// 3.55 · #approach "Piso vivo" at every width (canvas 2D, no library).
+			// 3.63 · #approach "Quatro desenhos" (canvas 2D, no library).
 			wp_enqueue_style( 'sera-approach', $uri . '/assets/css/approach.css', array( 'sera-v2-home' ), sera_asset_ver( 'assets/css/approach.css' ) );
 			wp_enqueue_script( 'sera-approach', $uri . '/assets/js/approach.js', array(), sera_asset_ver( 'assets/js/approach.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 		}
 		if ( $is_case ) {
 			wp_enqueue_style( 'sera-v2-case', $uri . '/assets/css/v2-case.css', array( 'sera-v2', 'sera-case' ), sera_asset_ver( 'assets/css/v2-case.css' ) );
 			wp_enqueue_script( 'sera-v2-case', $uri . '/assets/js/v2-case.js', array( 'sera-v2', 'sera-case-js' ), sera_asset_ver( 'assets/js/v2-case.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+		}
+
+		// 3.63 · "More cases" trail, at the end of every case (Paperplane included).
+		if ( $is_case || $is_pp ) {
+			wp_enqueue_style( 'sera-trail', $uri . '/assets/css/trail.css', array( 'sera-v2', 'sera-mockups' ), sera_asset_ver( 'assets/css/trail.css' ) );
+			wp_enqueue_script( 'sera-trail', $uri . '/assets/js/trail.js', array(), sera_asset_ver( 'assets/js/trail.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 		}
 
 		if ( sera_skip_core_block_css() ) {

@@ -341,6 +341,71 @@ function sera_case_visual( $post_id ) {
 }
 
 /**
+ * The colour field of a case card: background and the text on it, from the case's own brand.
+ * Used by the home cards (template-parts/case-card.php) and the trail that closes each case
+ * (template-parts/case-trail.php). On pink the text is always white.
+ *
+ * @param int $post_id Page ID.
+ * @return array [ background, text ].
+ */
+function sera_case_colors( $post_id ) {
+	$map = array(
+		'paperplane'    => array( '#DCEF5B', '#111110' ),
+		'pagaleve'      => array( '#0B1F4B', '#FFFFFF' ),
+		'research-hub'  => array( '#C2006C', '#FFFFFF' ),
+		'lume'          => array( '#12323D', '#FFFFFF' ),
+		'western-union' => array( '#111110', '#FFDD00' ),
+		'will-bank'     => array( '#F6D543', '#111110' ),
+		'acordo-certo'  => array( '#1C49CF', '#FFFFFF' ),
+		'fatal-model'   => array( '#4A1330', '#FFFFFF' ),
+		'bastidores'    => array( '#FF5A26', '#111110' ),
+	);
+	$visual = (string) get_post_meta( $post_id, '_sera_visual', true );
+	return isset( $map[ $visual ] ) ? $map[ $visual ] : array( '#E3E0D6', '#111110' );
+}
+
+/**
+ * "Name: what it is" → array( name, line ). The line starts with a capital, since it stands alone.
+ *
+ * @param int $post_id Page ID.
+ */
+function sera_case_name_line( $post_id ) {
+	$title = get_the_title( $post_id );
+	$parts = array_map( 'trim', explode( ':', $title, 2 ) );
+	$line  = isset( $parts[1] ) ? $parts[1] : '';
+	if ( '' === $line ) {
+		$headline = sera_case_headline( $post_id );
+		$line     = $headline !== $title ? $headline : '';
+	}
+	if ( '' !== $line ) {
+		$line = mb_strtoupper( mb_substr( $line, 0, 1 ) ) . mb_substr( $line, 1 );
+	}
+	return array( $parts[0], $line );
+}
+
+/**
+ * Only the first phone of a case's mockup (HTML), for places with room for a single screen.
+ *
+ * @param int $post_id Page ID.
+ */
+function sera_case_phone( $post_id ) {
+	$html  = sera_render_mockup( (string) get_post_meta( $post_id, '_sera_visual', true ) );
+	$start = strpos( $html, '<div class="device' );
+	if ( false === $start ) {
+		return '';
+	}
+	$depth = 0;
+	preg_match_all( '#<div\b|</div>#', $html, $tags, PREG_OFFSET_CAPTURE, $start );
+	foreach ( $tags[0] as $tag ) {
+		$depth += '</div>' === $tag[0] ? -1 : 1;
+		if ( 0 === $depth ) {
+			return substr( $html, $start, $tag[1] + 6 - $start );
+		}
+	}
+	return '';
+}
+
+/**
  * Case metrics from meta (array of [value,label]).
  */
 function sera_case_metrics( $post_id ) {
