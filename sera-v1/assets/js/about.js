@@ -1,84 +1,118 @@
-/* About · "Caixinhas" bento.
-   1) Photo parallax: the image moves slower than its card (small translateY, scaled so no edge shows).
-      Reads the window scroll, so it follows Lenis too (Lenis scrolls the window). Off with reduced motion.
-   2) Mobile carousel counter: "01 / 04" follows the card snapped at the start. */
+/* 3.64 · Home #about "Frase com fotos" (front-page.php, assets/css/about.css).
+   1. Reading: when the sentence arrives on screen the ink runs over it word by word and each photo opens in its turn.
+   2. A passage and its note are the same thing: hover, tap or focus either one and its large photo opens beside it. */
 ( function () {
-	var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' );
+	'use strict';
+	var sec = document.getElementById( 'about' );
+	var story = sec && sec.querySelector( '[data-ab-story]' );
+	if ( ! story ) {
+		return;
+	}
+	var calm = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	var each = function ( sel, fn ) {
+		[].forEach.call( sec.querySelectorAll( sel ), fn );
+	};
 
-	var box = document.querySelector( '#about [data-ab-parallax]' );
-	var img = box && box.querySelector( 'img' );
-	if ( box && img ) {
-		var AMP = 0.07; // share of the card height the image travels to each side.
-		var visible = false, ticking = false;
-		var set = function () {
-			ticking = false;
-			if ( reduce && reduce.matches ) {
-				box.style.removeProperty( '--ab-y' );
-				box.style.removeProperty( '--ab-s' );
+	if ( ! calm && window.IntersectionObserver ) {
+		sec.classList.add( 'ab-run' );
+		new IntersectionObserver( function ( es, io ) {
+			if ( ! es[ es.length - 1 ].isIntersecting ) {
 				return;
 			}
-			var r = box.getBoundingClientRect();
-			var vh = window.innerHeight || document.documentElement.clientHeight;
-			// -1 when the card's centre is at the bottom of the screen, 1 at the top.
-			var p = ( vh / 2 - ( r.top + r.height / 2 ) ) / ( vh / 2 + r.height / 2 );
-			p = Math.max( -1, Math.min( 1, p ) );
-			box.style.setProperty( '--ab-s', ( 1 + AMP * 2 + 0.02 ).toFixed( 3 ) );
-			box.style.setProperty( '--ab-y', ( p * AMP * r.height ).toFixed( 1 ) + 'px' );
-		};
-		var req = function () {
-			if ( visible && ! ticking ) {
-				ticking = true;
-				window.requestAnimationFrame( set );
-			}
-		};
-		if ( 'IntersectionObserver' in window ) {
-			new IntersectionObserver( function ( en ) {
-				visible = en[ 0 ].isIntersecting;
-				req();
-			}, { rootMargin: '120px 0px' } ).observe( box );
-		} else {
-			visible = true;
-		}
-		window.addEventListener( 'scroll', req, { passive: true } );
-		window.addEventListener( 'resize', req );
-		if ( window.seraLenis && window.seraLenis.on ) {
-			window.seraLenis.on( 'scroll', req );
-		}
-		if ( reduce && reduce.addEventListener ) {
-			reduce.addEventListener( 'change', function () {
-				visible = true;
-				req();
+			io.disconnect();
+			var t = 150;
+			each( '.ab-story .aw, .ab-story .ab-ph', function ( e ) {
+				setTimeout( function () {
+					e.classList.add( 'on' );
+				}, t );
+				t += e.classList.contains( 'ab-ph' ) ? 170 : 34;
 			} );
-		}
-		set();
+			setTimeout( function () {
+				sec.classList.remove( 'ab-run' );
+			}, t + 900 );
+		}, { threshold: 0.25 } ).observe( story );
 	}
 
-	var track = document.querySelector( '#about [data-ab-facts]' );
-	var now = document.querySelector( '#about [data-ab-now]' );
-	if ( track && now ) {
-		var cards = [].slice.call( track.children );
-		var pending = false;
-		var update = function () {
-			pending = false;
-			var best = 0, d = Infinity;
-			var left = track.getBoundingClientRect().left + ( parseFloat( getComputedStyle( track ).paddingLeft ) || 0 );
-			cards.forEach( function ( c, i ) {
-				var dist = Math.abs( c.getBoundingClientRect().left - left );
-				if ( dist < d ) {
-					d = dist;
-					best = i;
-				}
-			} );
-			if ( track.scrollLeft + track.clientWidth >= track.scrollWidth - 4 ) {
-				best = cards.length - 1;
-			}
-			now.textContent = ( best + 1 < 10 ? '0' : '' ) + ( best + 1 );
-		};
-		track.addEventListener( 'scroll', function () {
-			if ( ! pending ) {
-				pending = true;
-				window.requestAnimationFrame( update );
-			}
-		}, { passive: true } );
+	var cur = 0;
+	function close() {
+		if ( ! cur ) {
+			return;
+		}
+		cur = 0;
+		sec.classList.remove( 'is-dim' );
+		each( '.is-on', function ( e ) {
+			e.classList.remove( 'is-on' );
+		} );
 	}
+	function open( n ) {
+		if ( n === cur ) {
+			return;
+		}
+		close();
+		cur = n;
+		sec.classList.add( 'is-dim' );
+		each( '[data-ab="' + n + '"], [data-ab-big="' + n + '"]', function ( e ) {
+			e.classList.add( 'is-on' );
+		} );
+		var big = sec.querySelector( '[data-ab-big="' + n + '"]' );
+		var spot = story.querySelector( '[data-ab="' + n + '"] .ab-nb' );
+		if ( ! big || ! spot ) {
+			return;
+		}
+		// beside the passage, on the side with room for it
+		var r = ( spot.querySelector( '.ab-ph' ) || spot ).getBoundingClientRect();
+		var w = big.offsetWidth || 320;
+		var h = big.offsetHeight || 310;
+		var x = Math.max( 16, Math.min( document.documentElement.clientWidth - w - 16, r.left + r.width / 2 - w / 2 ) );
+		var y = r.bottom + 22 + h < window.innerHeight - 10 ? r.bottom + 22 : Math.max( 14, r.top - h - 22 );
+		big.style.left = Math.round( x ) + 'px';
+		big.style.top = Math.round( y ) + 'px';
+	}
+
+	each( '[data-ab]', function ( e ) {
+		var n = Number( e.getAttribute( 'data-ab' ) );
+		e.addEventListener( 'pointerenter', function ( v ) {
+			if ( 'mouse' === v.pointerType ) {
+				open( n );
+			}
+		} );
+		e.addEventListener( 'pointerleave', function ( v ) {
+			if ( 'mouse' === v.pointerType ) {
+				close();
+			}
+		} );
+		e.addEventListener( 'click', function ( v ) {
+			if ( 'mouse' !== v.pointerType ) {
+				if ( cur === n ) {
+					close();
+				} else {
+					open( n );
+				}
+			}
+		} );
+		e.addEventListener( 'focus', function () {
+			if ( e.matches( ':focus-visible' ) ) {
+				open( n );
+			}
+		} );
+		e.addEventListener( 'blur', close );
+		e.addEventListener( 'keydown', function ( v ) {
+			if ( 'Escape' === v.key ) {
+				close();
+			} else if ( 'Enter' === v.key || ' ' === v.key ) {
+				v.preventDefault();
+				if ( cur === n ) {
+					close();
+				} else {
+					open( n );
+				}
+			}
+		} );
+	} );
+	document.addEventListener( 'click', function ( v ) {
+		if ( cur && ! v.target.closest( '#about [data-ab]' ) ) {
+			close();
+		}
+	} );
+	window.addEventListener( 'scroll', close, { passive: true } );
 } )();

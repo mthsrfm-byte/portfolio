@@ -1,124 +1,52 @@
 /* =========================================================================
-   Sera · cover hero (home)
-   A magazine cover: the SERAFIM logo as masthead, the 3D bust in front of it,
-   four cover lines. One ruler for every screen: the logo's width (--lw) and its
-   stroke (--u); the bust box and the text columns derive from them.
-   Everything is scoped to #cover so the rest of the theme is untouched.
+   Sera · cover hero (home) · 3.64 "A manchete vira o logo"
+   The headline in heavy type, the 3D bust in front of it, and the grains that take the letters to the
+   logo and back. assets/js/cover-pre.js places the words, the logo and the bust's box; everything is
+   scoped to #cover so the rest of the theme is untouched.
    ========================================================================= */
 #cover{
 	--hdr:80px;
-	--hh:max(320px,calc(100svh - var(--hdr)));
-	--lw:min(86vw,1600px,calc(var(--hh) * 1.32));
-	--lh:calc(var(--lw) / 3.09);
-	--u:calc(var(--lw) * 8.99 / 305.55);
-	--mt:calc(var(--hh) * .03);
-	--bt:calc(var(--mt) + var(--lh) * .3);
-	--bh:calc(var(--hh) - var(--bt));
-	--bw:min(100vw,calc(var(--bh) * 1.3));
-	--cw:calc(var(--lw) / 2 - var(--bh) * .2 - 20px);
-	--hw:calc(var(--lw) / 2 - var(--bh) * .12 - 20px);
-	--rowB:44px;
-	--cv-paper:var(--bg,#F5F4EF);--cv-ink:#111110;--cv-ink-2:#3B3A36;--cv-teal:#0B5F63;
-	position:relative;height:var(--hh);overflow-x:clip;overflow-y:visible;color:var(--cv-ink)
+	--cv-paper:var(--bg,#F5F4EF);--cv-ink:#111110;--cv-ink-2:#3B3A36;
+	position:relative;height:max(400px,calc(100svh - var(--hdr)));padding-inline:var(--gutter);color:var(--cv-ink)
 }
 #cover *{box-sizing:border-box}
-#cover .thin{font-family:var(--display);font-weight:220;font-stretch:76%;text-transform:uppercase;letter-spacing:.015em;line-height:.92;text-wrap:balance}
-#cover .cap{font:400 13px/1.5 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+/* everything lives in a frame that reaches up behind the header, so the grains can build the small logo there */
+#cover .cv-in{position:absolute;inset:calc(var(--hdr) * -1) 0 0;z-index:0;overflow:hidden;pointer-events:none}
+/* the real headline is text for readers and search; the outlines take its place once they are laid out */
+#cover h1{margin:0;font:800 clamp(44px,9vw,120px)/.9 var(--display);font-stretch:75%;text-transform:uppercase}
+#cover.is-set h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
+#cover:not(.is-set) .w,#cover:not(.is-set) .mast{display:none}
 
-/* the floor is drawn three times; each copy is blurred a little more and kept only where it sits further away: depth of field */
-#cover .grid3d{position:absolute;left:0;right:0;bottom:0;height:72%;z-index:0;pointer-events:none;overflow:hidden;
-	-webkit-mask-image:linear-gradient(to top,transparent 0%,#000 26%);mask-image:linear-gradient(to top,transparent 0%,#000 26%)}
-#cover .grid3d .fl{position:absolute;left:-30%;right:-30%;top:0;bottom:0}
-#cover .grid3d .pl{position:absolute;inset:0;
-	background-image:linear-gradient(rgba(17,17,16,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(17,17,16,.12) 1px,transparent 1px);background-size:84px 84px;background-position:center bottom;
-	transform:perspective(900px) rotateX(64deg) rotateZ(var(--gz,0deg));transform-origin:50% 100%}
-#cover .grid3d .near{-webkit-mask-image:linear-gradient(to top,#000 0%,#000 16%,transparent 40%);mask-image:linear-gradient(to top,#000 0%,#000 16%,transparent 40%)}
-#cover .grid3d .mid{filter:blur(1.3px);-webkit-mask-image:linear-gradient(to top,transparent 12%,#000 32%,#000 46%,transparent 66%);mask-image:linear-gradient(to top,transparent 12%,#000 32%,#000 46%,transparent 66%)}
-#cover .grid3d .far{filter:blur(3.4px);opacity:.85;-webkit-mask-image:linear-gradient(to top,transparent 40%,#000 60%,rgba(0,0,0,.6) 78%,transparent 96%);mask-image:linear-gradient(to top,transparent 40%,#000 60%,rgba(0,0,0,.6) 78%,transparent 96%)}
-
-#cover .mast{position:absolute;left:50%;top:var(--mt);z-index:1;transform:translateX(-50%);width:var(--lw);margin:0;color:var(--cv-ink)}
-#cover .mast svg{display:block;width:100%;height:auto}
-#cover .bust-box{position:absolute;left:50%;top:var(--bt);height:var(--bh);width:var(--bw);transform:translateX(-50%);visibility:hidden;pointer-events:none}
-/* the canvas reaches up behind the header so the particles can build the small logo there */
-#cover canvas.bust{position:absolute;left:0;top:calc(var(--hdr) * -1);width:100%;height:calc(100% + var(--hdr));z-index:2;display:block;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
-#cover canvas.bust.is-ready{opacity:1}
-/* first paint: the still ASCII portrait (cover-pre.js) holds the spot until the live bust takes over */
-#cover canvas.bust-pre{position:absolute;left:0;top:calc(var(--hdr) * -1);width:100%;height:calc(100% + var(--hdr));z-index:2;display:block;pointer-events:none;opacity:0;transition:opacity .35s ease}
+#cover .cv-floor{position:absolute;inset:auto -30% 0;height:44%;-webkit-mask-image:linear-gradient(to top,transparent,#000 40%,transparent);mask-image:linear-gradient(to top,transparent,#000 40%,transparent)}
+#cover .cv-floor i{position:absolute;inset:0;background:linear-gradient(rgba(17,17,16,.22) 1px,transparent 1px) center bottom/84px 84px,linear-gradient(90deg,rgba(17,17,16,.22) 1px,transparent 1px) center bottom/84px 84px;transform:perspective(900px) rotateX(66deg);transform-origin:50% 100%}
+#cover canvas{position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%}
+/* first paint: the still ASCII portrait holds the spot until the live bust takes over, and stays if it can't */
+#cover canvas.bust-pre{opacity:0;transition:opacity .35s ease}
 #cover canvas.bust-pre.on{opacity:1}
-#cover.cv-fallback canvas.bust-pre{display:none}
-/* the bust always ends in a veil to transparent at the bottom of its box (--cv-f0/--cv-f1: px from the canvas top, set by cover-pre.js and cover.js) */
-#cover canvas.bust,#cover canvas.bust-pre{-webkit-mask-image:linear-gradient(to bottom,#000 var(--cv-f0,74%),transparent var(--cv-f1,100%));mask-image:linear-gradient(to bottom,#000 var(--cv-f0,74%),transparent var(--cv-f1,100%))}
-#cover .cv-lab{display:none!important}
+#cover canvas[hidden]{display:none}
+#cover .w,#cover .mast{position:absolute;z-index:1;display:block;max-width:none;margin:0;overflow:visible;color:var(--cv-ink)}
+#cover .w-last{z-index:3}
+#cover .mast{opacity:0}
+#cover .mast svg{display:block;width:100%;height:auto}
 
-#cover .frame{position:absolute;z-index:4;top:0;bottom:0;left:50%;width:var(--lw);transform:translateX(-50%);pointer-events:none}
-#cover .frame a{pointer-events:auto}
-#cover .cl{position:absolute;z-index:2;width:var(--cw)}
-#cover .cl h2{margin:0 0 8px;font-size:clamp(18px,calc(var(--cw) / 8.5),52px);color:var(--cv-ink)}
-#cover .cl p{margin:0;font-size:clamp(13px,calc(var(--cw) / 19),17px);line-height:1.5;color:var(--cv-ink-2);max-width:34ch}
-#cover .c2 p,#cover .c4 p{margin-left:auto}
-#cover .cl .k{color:var(--cv-teal);margin-bottom:8px;display:block}
-#cover .c1{left:0;top:calc(var(--mt) + var(--lh) + var(--u))}
-#cover .c2{right:0;top:calc(var(--mt) + var(--lh) + var(--u));text-align:right}
-#cover .c3{left:0;bottom:var(--rowB);width:var(--hw)}
-#cover .c3 h1{margin:0;font-size:clamp(26px,calc(var(--hw) / 9.6),74px);color:var(--cv-ink)}
-#cover .c4{right:0;bottom:var(--rowB);text-align:right}
-#cover .cv-btn{display:inline-flex;align-items:center;min-height:52px;margin-top:16px;padding:0 24px;border-radius:999px;font:400 13.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;background:var(--cv-ink);color:#fff;text-decoration:none}
-#cover .cv-btn:focus-visible{outline:2px solid var(--cv-teal);outline-offset:3px}
-@media (min-aspect-ratio:4/5) and (min-width:761px) and (max-height:940px){#cover .c1 p,#cover .c2 p{display:none}}
-@media (min-aspect-ratio:4/5) and (min-width:761px) and (max-height:780px){#cover .c4 p{display:none}}
-
-/* portrait and phones: the cover lines become a three-column strip under the headline */
-@media (max-aspect-ratio:4/5),(max-width:760px){
-	#cover{--lw:min(calc(100vw - 40px),820px);--mt:calc(var(--hh) * .045);--bt:calc(var(--mt) + var(--lh) * .62);--bw:100vw;--rowB:26px;
-		--fs:clamp(26px,min(8.6vw,6.2svh),64px);--fs2:clamp(13px,min(4.3vw,3.1svh),28px);--pH:0px;
-		--stack:calc(var(--rowB) + var(--fs2) * 1.84 + 34px + var(--pH) + var(--fs) * 1.84 + 64px + clamp(16px,3.2vh,28px));
-		--bh:min(calc((var(--hh) - var(--bt)) * .9),calc((var(--hh) - var(--stack) - var(--bt)) * 1.95));overflow:hidden}
-	#cover .frame{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr auto auto;column-gap:14px;padding-bottom:var(--rowB)}
-	#cover .cl{position:static;width:auto;text-align:left!important}
-	#cover .c3{grid-column:1/-1;grid-row:2;margin-bottom:clamp(16px,3.2vh,28px)}
-	#cover .c3 h1{font-size:var(--fs)}
-	#cover .c1{grid-column:1;grid-row:3}#cover .c2{grid-column:2;grid-row:3}#cover .c4{grid-column:3;grid-row:3}
-	#cover .c1,#cover .c2,#cover .c4{padding-top:10px;border-top:1px solid rgba(17,17,16,.28)}
-	#cover .cl .k{font-size:clamp(9px,2.3vw,12px);letter-spacing:.12em;margin-bottom:6px}
-	#cover .cl h2{font-size:var(--fs2);margin:0}
-	#cover .cl p{display:none}
-	#cover .cv-btn{min-height:46px;margin-top:14px;padding:0 20px;font-size:12.5px}
-	/* the shirt melts into the paper so the cover lines always read */
-	#cover::after{height:50%;background:linear-gradient(to top,var(--cv-paper) 0%,color-mix(in srgb,var(--cv-paper) 84%,transparent) 40%,transparent 100%)}
+#cover .cv-foot{position:absolute;z-index:4;left:var(--cv-x,var(--gutter));right:var(--cv-x,var(--gutter));bottom:34px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+#cover .cv-foot p{margin:0}
+#cover .cv-sub{position:absolute;left:0;bottom:calc(100% + 22px);width:max-content;font-family:var(--display);font-weight:240;font-stretch:76%;font-size:clamp(34px,3.6vw,52px);line-height:.95;letter-spacing:.01em;text-transform:uppercase;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .7s var(--ease)}
+#cover .cv-sub.on{opacity:1;transform:none}
+#cover .cv-who{max-width:24ch;font-size:16px;line-height:1.4;text-align:right;color:var(--cv-ink-2);text-wrap:balance}
+#cover .cv-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:999px;font:500 16px/1 var(--sans);background:var(--cv-ink);color:#fff;text-decoration:none;pointer-events:auto;transition:transform .2s var(--ease)}
+#cover .cv-btn:focus-visible{outline:2px solid var(--cv-ink);outline-offset:3px}
+@media (hover:hover){#cover .cv-btn:hover{transform:translateY(-1px)}}
+/* tall screens: the last word takes the foot of the cover, so the line about me leaves */
+#cover.is-stack .cv-who{display:none}
+@media (max-width:760px){
+	#cover .cv-foot{bottom:22px}
+	#cover.is-stack .cv-btn{flex:1}
+	#cover .cv-sub{font-size:clamp(30px,10vw,39px);bottom:calc(100% + 18px)}
 }
-@media (max-aspect-ratio:4/5) and (min-width:600px) and (min-height:900px),(max-width:760px) and (min-width:600px) and (min-height:900px){#cover{--pH:66px}#cover .cl p{display:block;margin:8px 0 0;font-size:14px;max-width:none}}
-@media (max-aspect-ratio:4/5) and (max-height:700px),(max-width:760px) and (max-height:700px){#cover .cv-btn{min-height:42px;margin-top:10px}}
-
-/* phones on their side: logo and text on the left, the bust on the right */
-@media (min-aspect-ratio:4/5) and (max-height:520px){
-	#cover{--hh:max(500px,calc(100svh - var(--hdr)));--lw:min(46vw,calc(var(--hh) * 1.3));--mt:14px;--bt:0px;--bh:var(--hh);--bw:54vw;--rowB:20px}
-	#cover .mast{left:max(20px,env(safe-area-inset-left,0px));transform:none}
-	#cover .bust-box{left:auto;right:0;transform:none}
-	#cover .frame{left:max(20px,env(safe-area-inset-left,0px));transform:none;top:calc(var(--mt) + var(--lh) + 14px);
-		display:flex;flex-direction:column;justify-content:flex-end;gap:7px;padding-bottom:var(--rowB)}
-	#cover .cl{position:static;width:auto;text-align:left!important}
-	#cover .c3{order:-1;margin-bottom:8px}
-	#cover .c3 h1{font-size:clamp(22px,3.6vw,34px)}
-	#cover .c1,#cover .c2,#cover .c4{display:flex;align-items:baseline;gap:10px;padding-top:6px;border-top:1px solid rgba(17,17,16,.22)}
-	#cover .c1 p,#cover .c2 p,#cover .c4 p{display:none}
-	#cover .cl .k{flex:0 0 7.5em;margin:0;font-size:10px}
-	#cover .cl h2{font-size:15px;margin:0}
-	#cover .cv-btn{min-height:40px;margin-top:10px;padding:0 16px;font-size:11.5px}
-}
-
-/* the cover melts into the page: the shirt and the floor fade into the paper, so the next section starts on clean ground */
-#cover::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:clamp(90px,20%,220px);z-index:3;pointer-events:none;
-	background:linear-gradient(to top,var(--cv-paper) 0%,color-mix(in srgb,var(--cv-paper) 72%,transparent) 45%,transparent 100%)}
-/* what follows the cover: the logo strip, with air proportional to the logo's stroke and no hard rule on top */
+/* what follows the cover: the logo strip, with air above and no hard rule on top */
 #cover + .hero-scope .hero-logos-only{padding-top:0}
-#cover + .hero-scope .hero-logos-only .logos{margin-top:calc(var(--u-out,clamp(40px,5vw,72px)));border-top-color:transparent}
-
-/* no model (load failed): the cover still reads as a cover */
-#cover .cv-photo{display:none}
-#cover.cv-fallback canvas.bust{display:none}
-/* the source photo of the 3D scan, framed like the bust; multiply turns its white backdrop into the page's paper */
-#cover.cv-fallback .cv-photo{-webkit-mask-image:linear-gradient(to bottom,#000 74%,transparent);mask-image:linear-gradient(to bottom,#000 74%,transparent);display:block;position:absolute;z-index:2;left:50%;transform:translateX(-50%);top:var(--bt);height:var(--bh);width:var(--bw);max-width:100%;object-fit:contain;object-position:50% 100%}
-.cv-hud{position:fixed;z-index:9999;left:8px;right:8px;bottom:8px;margin:0;padding:10px 12px;border-radius:8px;background:rgba(17,17,16,.88);color:#EFEEE8;font:11px/1.45 var(--mono,monospace);white-space:pre-wrap;word-break:break-all;max-height:45vh;overflow:auto}
+#cover + .hero-scope .hero-logos-only .logos{margin-top:clamp(40px,5vw,72px);border-top-color:transparent}
 
 /* header on the home: the brand logo is built by the particles on the way down, so it waits for them */
 html.cv-on .site-header .brand svg{opacity:0;transition:opacity .25s linear}
@@ -126,7 +54,7 @@ html.cv-on .site-header.logo-on .brand svg{opacity:1}
 /* while the dots fly into the header its glass stays clear, so they read */
 html.cv-on .site-header.cv-flying::before,html.cv-on .site-header.cv-flying>.v2-pill-tint{opacity:0!important}
 
-@media (prefers-reduced-motion:reduce){#cover *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){#cover *{transition:none!important}#cover .cv-sub{display:none}}
 
 /* the cover script loads after Three.js: until it has laid the header out, the menu waits hidden instead of jumping */
 html.cv-on .site-header>.wrap>:not(.brand){transition:opacity .35s ease}

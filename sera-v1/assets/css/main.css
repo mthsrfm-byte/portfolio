@@ -252,20 +252,6 @@ button{font:inherit;color:inherit}
 .xp-row .now{display:inline-block;margin-left:10px;vertical-align:3px;font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ok);background:rgba(23,147,90,.1);padding:3px 8px;border-radius:999px}
 .xp-more{margin-top:18px;font-size:14.5px;color:var(--muted)}
 
-/* ---------- about ---------- */
-.about{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,7vw,112px);align-items:start}
-.about-text{margin-top:18px;font-family:var(--display);font-weight:400;font-stretch:92%;font-size:clamp(26px,2.7vw,38px);line-height:1.18;letter-spacing:-.025em;text-wrap:pretty}
-.about-text em{font-style:normal;color:var(--accent)}
-.about-list{list-style:none;border-top:1px solid var(--line)}
-.about-list li{position:relative;display:grid;grid-template-columns:40px 1fr;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);font-size:15.5px;color:var(--ink-2);cursor:default;transition:filter .35s ease,opacity .35s ease}
-.about-list li .txt b{display:block;margin-bottom:4px;font-family:var(--display);font-weight:500;font-stretch:92%;font-size:21px;letter-spacing:-.02em;color:var(--ink)}
-.about-list:hover li:not(:hover),.about-list:focus-within li:not(:focus-within){filter:blur(1px);opacity:.55}
-.about-list li .k{transition:color .3s}
-.about-list li:hover .k,.about-list li:focus-within .k{color:var(--accent)}
-@media (hover:none){.about-list:hover li:not(:hover){filter:none;opacity:1}}
-.about-list .k{padding-top:3px;font-family:var(--mono);font-size:12px;color:var(--muted)}
-.about .chips{margin-top:28px}
-
 /* ---------- contact / footer ---------- */
 .site-footer{margin-top:clamp(104px,13vw,168px);background:var(--ink);color:#EFEEE8;border-radius:36px 36px 0 0;padding:clamp(56px,8vw,112px) 0 32px}
 .site-footer .eyebrow{color:#8C8A83}
@@ -321,7 +307,6 @@ button{font:inherit;color:inherit}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .reveal{opacity:1;transform:none}
-  .about-list:hover li:not(:hover),.about-list:focus-within li:not(:focus-within){filter:none;opacity:1}
   .marquee{-webkit-mask-image:none;mask-image:none}
   .marquee-track{width:auto}
   .marquee-list{flex-wrap:wrap;row-gap:28px}
@@ -342,7 +327,6 @@ button{font:inherit;color:inherit}
   .case-visual{min-height:560px}
   .principles{grid-template-columns:1fr 1fr}
   .principle:nth-child(3):last-child{grid-column:1/-1}
-  .about{grid-template-columns:1fr}
   .facts{grid-template-columns:repeat(2,1fr)}
   .fact:nth-child(3){grid-column:1/-1;padding-left:0;border-left:0;border-top:1px solid var(--line)}
 }
@@ -400,30 +384,6 @@ button{font:inherit;color:inherit}
   .hero-ctas .btn{flex:1;justify-content:center}
 }
 .footer-menu{display:flex;gap:24px;flex-wrap:wrap;list-style:none}
-
-
-/* about hover cards */
-.about-pop{position:absolute;z-index:5;right:calc(100% + 28px);top:50%;width:200px;margin:0;padding:10px 10px 12px;border-radius:6px;background:#fff;box-shadow:0 24px 50px -18px rgba(20,20,10,.35),0 0 0 1px rgba(0,0,0,.05);opacity:0;pointer-events:none;transform:translateY(-44%) rotate(-7deg) scale(.86);transition:opacity .28s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
-.about-list li:nth-child(even) .about-pop{transform:translateY(-44%) rotate(6deg) scale(.86)}
-.about-list li:hover .about-pop,.about-list li:focus-within .about-pop{opacity:1;transform:translateY(-50%) rotate(-3deg) scale(1)}
-.about-list li:nth-child(even):hover .about-pop,.about-list li:nth-child(even):focus-within .about-pop{transform:translateY(-50%) rotate(3deg) scale(1)}
-.about-pop .ph{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border-radius:3px;background:#EDEBE4}
-.about-pop .ph>img{width:100%;height:100%;object-fit:cover;display:block}
-.about-pop .ph svg{display:block;width:100%;height:100%}
-.about-pop figcaption{margin-top:10px;font:500 13px/1.2 var(--display);letter-spacing:-.01em;color:var(--ink-2);text-align:center}
-.about-pop .stamp{position:absolute;right:8px;top:8px;padding:4px 6px;border:2px dashed #C0392B;color:#C0392B;font:700 10px var(--mono);letter-spacing:.1em;transform:rotate(8deg);background:rgba(255,255,255,.6)}
-.about-pop .posters{position:absolute;inset:0;display:block;background:#1B1A17}
-.about-pop .posters img{position:absolute;top:8%;width:44%;height:auto;box-shadow:0 8px 18px rgba(0,0,0,.5)}
-.about-pop .posters img:first-child{left:6%;transform:rotate(-5deg)}
-.about-pop .posters img:last-child{right:6%;transform:rotate(4deg)}
-.about-pop .tags{position:absolute;left:10px;bottom:10px;display:flex;gap:4px}
-.about-pop .tags b{padding:3px 6px;border-radius:4px;background:#2B2A26;color:#fff;font:600 10px var(--mono)}
-@media (max-width:1080px){
-  .about-pop{position:static;display:none;width:180px;margin:14px 0 4px 52px;grid-column:1/-1;opacity:1}
-  .about-list li:hover .about-pop,.about-list li:focus-within .about-pop{display:block}
-  .about-list li .about-pop,.about-list li:nth-child(even) .about-pop,.about-list li:hover .about-pop,.about-list li:focus-within .about-pop,.about-list li:nth-child(even):hover .about-pop,.about-list li:nth-child(even):focus-within .about-pop{transform:rotate(-2deg)}
-}
-@media (prefers-reduced-motion:reduce){.about-pop{transition:none}}
 
 /* ---------- footer easter egg: a tiny slot machine on the last line ----------
    Lives inside the footer flow (never fixed, never over the header). Fixed-size box: spinning or
@@ -738,12 +698,6 @@ html.deck-on .deck-before,html.deck-on .deck-after{scroll-snap-align:start;scrol
 .xp{padding-top:0}
 .xp-head::after{bottom:-1px}
 /* v3.6.6 · About polaroids on touch / narrow screens: they pop in as each line scrolls through the middle */
-@media (max-width:1080px),(hover:none){
-  .about-list li .about-pop{display:block;max-height:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;overflow:hidden;opacity:0;transform:rotate(-4deg) scale(.9);transition:max-height .5s var(--ease),opacity .35s ease,transform .5s cubic-bezier(.3,1.5,.5,1),margin .5s var(--ease),padding .5s var(--ease)}
-  .about-list li.is-seen .about-pop{max-height:260px;margin:14px 0 6px 52px;padding:10px 10px 12px;opacity:1;transform:rotate(-2deg) scale(1)}
-  .about-list li:nth-child(even).is-seen .about-pop{transform:rotate(2deg) scale(1)}
-}
-@media (prefers-reduced-motion:reduce){.about-list li .about-pop{transition:none}}
 
 /* v3.6.8 · deck cards: the copy column always fits its card. Meta, title, metrics and the
    "Read case" row keep their size; only the summary gives way (clamped, then faded). Metric
