@@ -260,9 +260,10 @@ document.addEventListener('pointerleave', () => { ptr.on = false; });
 function pose(t, b, spin, fly) {
   const idle = performance.now() - look.last > 2600, tx = idle ? Math.sin(t / 2.6) * .45 : look.x, ty = idle ? Math.sin(t / 3.7) * .25 : look.y;
   look.cx += (tx - look.cx) * .07; look.cy += (ty - look.cy) * .07;
-  const yaw = look.cx * .3;
+  // how far the head turns: about 7° as a photo (the sides of the model don't hold a wider angle), 12° in ASCII
+  const yaw = look.cx * mix(.12, .2, b);
   rig.rotation.set(0, yaw * .25 + spin, Math.sin(t * 1.7) * .05 * fly);
-  piv.rotation.set(look.cy * .1 - fly * .05, yaw * .8, -look.cx * .035 + Math.sin(t * 2.3) * .06 * fly);
+  piv.rotation.set(look.cy * mix(.06, .1, b) - fly * .05, yaw * .8, -look.cx * .035 + Math.sin(t * 2.3) * .06 * fly);
   const A = L.box.A, B = L.box.B, h = mix(A.h, B.h, b), tp = mix(A.t, B.t, b) + (calm ? 0 : Math.sin(t * 1.15) * h * .006) - fly * h * .035, w = h * 1.3, l = (W - w) / 2 + L.box.dx * (1 - b);
   cam.aspect = 1.3; cam.setViewOffset(w, h, -l, -tp, W, H);
   const D = (BH / .95) / (2 * Math.tan(THREE.MathUtils.degToRad(12)));
@@ -280,11 +281,12 @@ function draw(T, now, P, rect) {
   U.uDir.value = air ? d : (T >= K.b ? 1 : 0); U.uA.value = air ? cl((T - s0) / 2) : 0; U.uB.value = air ? cl((T - l0) / (e0 - l0)) : 0; U.uSpin.value = air ? (T - s0) * 1.55 : 0;
   const k = T < K.f1 ? 0 : T < K.b ? sm(K.f1, K.b, T) : T < K.f2 ? 1 : 1 - sm(K.f2, K.end, T);
   const fly = air ? sm(s0, s0 + 1.4, T) * (1 - sm(l0 + .5, e0, T)) : 0;
-  const u = air ? cl((T - s0 - .2) / (e0 - s0 - .5)) : 0, spin = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  // on the way back the turn ends before the photo shows up again, so it only ever appears facing front
+  const u = air ? cl((T - s0 - .2) / (e0 - s0 - (d ? 1.3 : .5))) : 0, spin = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
   pose(t, k, -spin * Math.PI * 2, fly);
   uW.value = T > K.pulse && T < K.f1 + .5 ? (T - K.pulse) * .2 : -1;
   const birth = cl((now - st.born) / 1300);
-  Q.uRev.value = (T < K.f1 ? 1 : T < K.b ? 1 - sm(K.f1 - .1, K.f1 + 1, T) : T < K.f2 ? 0 : sm(K.land2 + .2, K.end - .3, T)) * 1.02 * (T < K.f1 ? sm(.15, 1, birth) : 1);
+  Q.uRev.value = (T < K.f1 ? 1 : T < K.b ? 1 - sm(K.f1 - .1, K.f1 + 1, T) : T < K.f2 ? 0 : sm(K.land2 + .8, K.end - .2, T)) * 1.02 * (T < K.f1 ? sm(.15, 1, birth) : 1);
   Q.uScr.value = air ? .9 * (1 - sm(0, 1.6, Math.abs(T - (s0 + 1)))) * (d ? .5 : 1) : (1 - birth) * .35;
   Q.uVis.value = (1 - sm(.02, .4, P)) * 1.02;
   // vectors at rest; grains in the air, on scroll, or when the cursor goes over the letters
